@@ -60,6 +60,7 @@
   td.barcode-cell svg { max-width: 100%; height: auto; display: block; margin: auto; }
   td.designation-cell { font-size: 12px; font-weight: bold; text-align: center; }
   td.qte-cell { font-size: 15px; }
+  [contenteditable="true"] { cursor: text; }
   [contenteditable="true"]:focus { outline: 2px solid #1a73e8; background: #f0f7ff; }
   .error-msg { color: #c62828; font-size: 10px; }
 
@@ -619,20 +620,112 @@ function isValidEan8(c) {
   return /^\d{8}$/.test(c) && calcEan8Check(c.slice(0,7)) === parseInt(c[7],10);
 }
 
+function renderBarcodeToSvg(svg, rawCode, barHeight, showText) {
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const codeStr = cleanCode(rawCode);
+  if (!codeStr) {
+    return { rendered: false, finalCode: '' };
+  }
+
+  let code = codeStr, chosenFormat = 'CODE128';
+  if (/^\d{12}$/.test(code)) { code += calcEan13Check(code); chosenFormat = 'EAN13'; }
+  else if (/^\d{13}$/.test(code)) {
+    if (isValidEan13(code)) chosenFormat = 'EAN13';
+    else { code = code.slice(0, 12) + calcEan13Check(code.slice(0, 12)); chosenFormat = 'EAN13'; }
+  }
+  else if (/^\d{8}$/.test(code) && isValidEan8(code)) chosenFormat = 'EAN8';
+  else if (/^\d{7}$/.test(code)) { code += calcEan8Check(code); chosenFormat = 'EAN8'; }
+
+  try {
+    JsBarcode(svg, code, {
+      format: chosenFormat,
+      width: 1.08,
+      height: barHeight,
+      displayValue: showText,
+      fontSize: 11,
+      textMargin: 2,
+      margin: 2
+    });
+    return { rendered: true, finalCode: code };
+  } catch(e) {
+    try {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      JsBarcode(svg, code, {
+        format: 'CODE128',
+        width: 1.08,
+        height: barHeight,
+        displayValue: showText,
+        fontSize: 11,
+        textMargin: 2,
+        margin: 2
+      });
+      return { rendered: true, finalCode: code };
+    } catch(e2) {
+      const errText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      errText.setAttribute('x', '2');
+      errText.setAttribute('y', '15');
+      errText.setAttribute('fill', '#c62828');
+      errText.setAttribute('font-size', '11');
+      errText.textContent = 'Code invalide';
+      svg.appendChild(errText);
+      return { rendered: false, finalCode: code };
+    }
+  }
+}
+
 function clearAll() {
   document.getElementById('codesInput').value = '';
   document.getElementById('tableBody').innerHTML = '';
   document.getElementById('stats').textContent = '';
 }
-function bindDesignationAutoSave(tdDes, ean) {
+
+function bindDesignationAutoSave(tdDes, tdEan) {
   tdDes.addEventListener('blur', () => {
     const val = tdDes.textContent.trim();
+    const ean = cleanCode(tdEan.dataset.ean || tdEan.textContent);
     if (ean && val && val !== '...') {
       if (!catalog[ean] || catalog[ean] !== val) {
         catalog[ean] = val;
         saveLocalOnly();
         pushItemToFirestore(ean, val);
         setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
+      }
+    }
+  });
+}
+
+function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
+  tdEan.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      tdEan.blur();
+    }
+  });
+
+  tdEan.addEventListener('blur', () => {
+    const oldEan = cleanCode(tdEan.dataset.ean || '');
+    const newEan = cleanCode(tdEan.textContent);
+    tdEan.textContent = newEan;
+    tdEan.dataset.ean = newEan;
+
+    // تحديث الباركود أوتوماتيك
+    const svg = tdBarcode.querySelector('svg');
+    if (svg) {
+      const res = renderBarcodeToSvg(svg, newEan, barHeight, true);
+      tdEan.dataset.code = res.finalCode || newEan;
+    }
+
+    if (newEan !== oldEan && newEan) {
+      const curDes = tdDes.textContent.trim();
+      if ((!curDes || curDes === '...') && catalog[newEan]) {
+        tdDes.textContent = catalog[newEan];
+      } else if (curDes && curDes !== '...') {
+        if (!catalog[newEan] || catalog[newEan] !== curDes) {
+          catalog[newEan] = curDes;
+          saveLocalOnly();
+          pushItemToFirestore(newEan, curDes);
+          setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
+        }
       }
     }
   });
@@ -656,47 +749,51 @@ function generateAll() {
     const qteCtrl = (cols[3] || '').trim();
     if (!originalCode) return;
 
-    let code = originalCode, chosenFormat = 'CODE128';
-    if (/^\d{12}$/.test(code)) { code += calcEan13Check(code); chosenFormat = 'EAN13'; }
-    else if (/^\d{13}$/.test(code)) {
-      if (isValidEan13(code)) chosenFormat = 'EAN13';
-      else { code = code.slice(0, 12) + calcEan13Check(code.slice(0, 12)); chosenFormat = 'EAN13'; }
-    }
-    else if (/^\d{8}$/.test(code) && isValidEan8(code)) chosenFormat = 'EAN8';
-    else if (/^\d{7}$/.test(code)) { code += calcEan8Check(code); chosenFormat = 'EAN8'; }
-
     if (!designation && catalog[originalCode]) designation = catalog[originalCode];
 
     const tr = document.createElement('tr');
-    const tdEan = document.createElement('td');
-    tdEan.className = 'ean-cell'; tdEan.textContent = originalCode; tdEan.dataset.code = code; tr.appendChild(tdEan);
 
+    // 1. EAN (modifiable)
+    const tdEan = document.createElement('td');
+    tdEan.className = 'ean-cell';
+    tdEan.setAttribute('contenteditable', 'true');
+    tdEan.setAttribute('spellcheck', 'false');
+    tdEan.textContent = originalCode;
+    tdEan.dataset.ean = originalCode;
+    tr.appendChild(tdEan);
+
+    // 2. BALISAGE
     const tdBarcode = document.createElement('td');
     tdBarcode.className = 'barcode-cell';
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    try {
-      JsBarcode(svg, code, { format: chosenFormat, width: 1.08, height: barHeight, displayValue: showText, fontSize: 11, textMargin: 2, margin: 2 });
-      tdBarcode.appendChild(svg); successCount++;
-    } catch(e) {
-      try {
-        while (svg.firstChild) svg.removeChild(svg.firstChild);
-        JsBarcode(svg, code, { format: 'CODE128', width: 1.08, height: barHeight, displayValue: showText, fontSize: 11, textMargin: 2, margin: 2 });
-        tdBarcode.appendChild(svg); successCount++;
-      } catch(e2) { tdBarcode.innerHTML = '<span class="error-msg">Erreur</span>'; }
-    }
+    tdBarcode.appendChild(svg);
+    const res = renderBarcodeToSvg(svg, originalCode, barHeight, showText);
+    tdEan.dataset.code = res.finalCode || originalCode;
+    if (res.rendered) successCount++;
     tr.appendChild(tdBarcode);
 
+    // 3. DESIGNATION
     const tdDes = document.createElement('td');
-    tdDes.className = 'designation-cell'; tdDes.setAttribute('contenteditable', 'true');
+    tdDes.className = 'designation-cell';
+    tdDes.setAttribute('contenteditable', 'true');
     tdDes.textContent = designation;
-    bindDesignationAutoSave(tdDes, originalCode);
+    bindDesignationAutoSave(tdDes, tdEan);
     tr.appendChild(tdDes);
 
+    // Liaison édition EAN -> mise à jour code-barres + sync
+    bindEanEdit(tdEan, tdBarcode, tdDes, barHeight);
+
+    // 4. N° CARTON
     const tdCarton = document.createElement('td'); tdCarton.setAttribute('contenteditable', 'true'); tr.appendChild(tdCarton);
+    // 5. N° PALETTE
     const tdPalette = document.createElement('td'); tdPalette.setAttribute('contenteditable', 'true'); tr.appendChild(tdPalette);
+    // 6. QTE
     const tdQte = document.createElement('td'); tdQte.className = 'qte-cell'; tdQte.setAttribute('contenteditable', 'true'); tdQte.textContent = qte; tr.appendChild(tdQte);
+    // 7. QTE CONTROLEE
     const tdQteCtrl = document.createElement('td'); tdQteCtrl.className = 'qte-cell'; tdQteCtrl.setAttribute('contenteditable', 'true'); tdQteCtrl.textContent = qteCtrl; tr.appendChild(tdQteCtrl);
+    // 8. SCANNING
     const tdScan = document.createElement('td'); tdScan.setAttribute('contenteditable', 'true'); tr.appendChild(tdScan);
+    // 9. CONTROLE SCANNING
     const tdCtrlScan = document.createElement('td'); tdCtrlScan.setAttribute('contenteditable', 'true'); tr.appendChild(tdCtrlScan);
 
     tbody.appendChild(tr);
@@ -716,7 +813,6 @@ function exportToExcel() {
   }
 
   const aoa = [];
-  // En-têtes sur 2 lignes (comme le tableau)
   aoa.push([
     'EAN', 'BALISAGE', 'DESIGNATION', 'RANGEMENT DES ARTICLES', '',
     'QTE', 'QTE CONTROLEE', 'SCANNING', 'CONTROLE SCANNING'
@@ -729,7 +825,7 @@ function exportToExcel() {
     const tds = tr.querySelectorAll('td');
     if (tds.length < 9) return;
     const ean = tds[0].textContent.trim();
-    const codeBar = tds[0].dataset.code || ean; // Le code utilisable dans Excel
+    const codeBar = tds[0].dataset.code || ean;
     const des = tds[2].textContent.trim();
     const carton = tds[3].textContent.trim();
     const palette = tds[4].textContent.trim();
@@ -743,29 +839,20 @@ function exportToExcel() {
 
   const ws = XLSX.utils.aoa_to_sheet(aoa);
 
-  // Fusions des en-têtes
   ws['!merges'] = [
-    { s: { r: 0, c: 0 }, e: { r: 1, c: 0 } }, // EAN
-    { s: { r: 0, c: 1 }, e: { r: 1, c: 1 } }, // BALISAGE
-    { s: { r: 0, c: 2 }, e: { r: 1, c: 2 } }, // DESIGNATION
-    { s: { r: 0, c: 3 }, e: { r: 0, c: 4 } }, // RANGEMENT DES ARTICLES
-    { s: { r: 0, c: 5 }, e: { r: 1, c: 5 } }, // QTE
-    { s: { r: 0, c: 6 }, e: { r: 1, c: 6 } }, // QTE CONTROLEE
-    { s: { r: 0, c: 7 }, e: { r: 1, c: 7 } }, // SCANNING
-    { s: { r: 0, c: 8 }, e: { r: 1, c: 8 } }  // CONTROLE SCANNING
+    { s: { r: 0, c: 0 }, e: { r: 1, c: 0 } },
+    { s: { r: 0, c: 1 }, e: { r: 1, c: 1 } },
+    { s: { r: 0, c: 2 }, e: { r: 1, c: 2 } },
+    { s: { r: 0, c: 3 }, e: { r: 0, c: 4 } },
+    { s: { r: 0, c: 5 }, e: { r: 1, c: 5 } },
+    { s: { r: 0, c: 6 }, e: { r: 1, c: 6 } },
+    { s: { r: 0, c: 7 }, e: { r: 1, c: 7 } },
+    { s: { r: 0, c: 8 }, e: { r: 1, c: 8 } }
   ];
 
-  // Largeurs des colonnes
   ws['!cols'] = [
-    { wch: 18 }, // EAN
-    { wch: 18 }, // BALISAGE
-    { wch: 38 }, // DESIGNATION
-    { wch: 12 }, // N° CARTON
-    { wch: 12 }, // N° PALETTE
-    { wch: 8 },  // QTE
-    { wch: 14 }, // QTE CONTROLEE
-    { wch: 16 }, // SCANNING
-    { wch: 20 }  // CONTROLE SCANNING
+    { wch: 18 }, { wch: 18 }, { wch: 38 }, { wch: 12 }, { wch: 12 },
+    { wch: 8 }, { wch: 14 }, { wch: 16 }, { wch: 20 }
   ];
 
   const wb = XLSX.utils.book_new();
