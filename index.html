@@ -170,7 +170,7 @@
    1. CONFIGURATION FIREBASE
    ========================================================= */
 const firebaseConfig = {
-  apiKey: "AIzaSyDhuhfrhHHIKT1L7wSX19K7QHDnd6JxOnQ",
+  apiKey: "AIzaSyDhuhfrhHHIKT1L7wSXl9K7QHDnd6JxOnQ",
   authDomain: "inventaire-barcode.firebaseapp.com",
   projectId: "inventaire-barcode",
   storageBucket: "inventaire-barcode.firebasestorage.app",
@@ -178,7 +178,7 @@ const firebaseConfig = {
   appId: "1:138554415606:web:2d08f71c93d50ef29f0fd7"
 };
 
-firebase.initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const auth = firebase.auth();
 
