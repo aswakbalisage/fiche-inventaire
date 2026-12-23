@@ -59,17 +59,17 @@
   th.sub-header { font-size: 10px; font-weight: normal; }
   td.ean-cell { font-size: 11px; direction: ltr; white-space: nowrap; padding: 2px; }
   td.barcode-cell {
-  text-align: center !important;
-  vertical-align: middle !important;
-  padding: 4px 2px !important;
-}
-td.barcode-cell svg {
-  display: inline-block !important;
-  vertical-align: middle !important;
-  max-width: 100% !important;
-  height: auto !important;
-  margin: 0 auto !important;
-}
+    text-align: center !important;
+    vertical-align: middle !important;
+    padding: 4px 2px !important;
+  }
+  td.barcode-cell svg {
+    display: inline-block !important;
+    vertical-align: middle !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 auto !important;
+  }
   td.designation-cell { font-size: 12px; font-weight: bold; text-align: center; }
   td.qte-cell { font-size: 15px; }
   [contenteditable="true"] { cursor: text; }
@@ -111,7 +111,7 @@ td.barcode-cell svg {
     <div class="panel-title">Importer votre liste de produits (Excel .xlsx/.xls ou HTML .html)</div>
     <div style="color:#555; margin-bottom:8px;">
       Détection automatique des colonnes (EAN/GENCODE/Code et DESIGNATION/LIBELLE/Nom/Article, FR/EN/AR) sur toutes les feuilles.
-      Si nécessaire, un choix manuel des colonnes s'affichera.
+      Si le DESIGNATION existe déjà, le nouveau code est associé à cette désignation sans doublon.
     </div>
     <div class="buttons" style="margin-bottom:0;">
       <button class="btn-primary" onclick="triggerFileUpload()">📂 Importer Excel / HTML</button>
@@ -157,18 +157,18 @@ td.barcode-cell svg {
   <table id="inventoryTable">
     <thead>
       <tr>
-        <th rowspan="2" style="width: 10%;">EAN</th>
-        <th rowspan="2" style="width: 15%;">BALISAGE</th>
-        <th rowspan="2" style="width: 25%;">DESIGNATION</th>
-        <th colspan="2" style="width: 12%;">RANGEMENT DES ARTICLES</th>
-        <th rowspan="2" style="width: 6%;">QTE</th>
-        <th rowspan="2" style="width: 11%;">QTE CONTROLEE</th>
-        <th rowspan="2" style="width: 8%;">SCANNING</th>
-        <th rowspan="2" style="width: 8%;">CONTROLE SCANNING</th>
+        <th rowspan="2" style="width: 12%;">EAN</th>
+        <th rowspan="2" style="width: 18%;">BALISAGE</th>
+        <th rowspan="2" style="width: 25.5%;">DESIGNATION</th>
+        <th colspan="2" style="width: 11.5%;">RANGEMENT DES ARTICLES</th>
+        <th rowspan="2" style="width: 5.5%;">QTE</th>
+        <th rowspan="2" style="width: 7.5%;">QTE CONTROLEE</th>
+        <th rowspan="2" style="width: 10%;">SCANNING</th>
+        <th rowspan="2" style="width: 10%;">CONTROLE SCANNING</th>
       </tr>
       <tr>
-        <th class="sub-header" style="width: 6%;">N° CARTON</th>
-        <th class="sub-header" style="width: 6%;">N° PALETTE</th>
+        <th class="sub-header" style="width: 5.75%;">N° CARTON</th>
+        <th class="sub-header" style="width: 5.75%;">N° PALETTE</th>
       </tr>
     </thead>
     <tbody id="tableBody"></tbody>
@@ -177,7 +177,7 @@ td.barcode-cell svg {
 
 <script>
 /* =========================================================
-   1. CONFIGURATION FIREBASE (COMPAT)
+   1. CONFIGURATION FIREBASE
    ========================================================= */
 const firebaseConfig = {
   apiKey: "AIzaSyAw7lpELzVr8gYtXwnFr_d6P7sHBn9_Bkg",
@@ -199,7 +199,8 @@ try {
 
 const auth = firebase.auth();
 
-let catalog = {};
+let catalog = {};     // { code: designation }
+let codeMeta = {};    // { code: addedAt timestamp }
 let authReady = false;
 let isCloudReady = false;
 let parsedWorkbook = [];
@@ -209,6 +210,9 @@ let parsedWorkbook = [];
    ========================================================= */
 function normHeader(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0600-\u06FF]/g, '');
+}
+function normText(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
 }
 function cleanCode(v) {
   let s = String(v == null ? '' : v).trim();
@@ -230,23 +234,27 @@ function updateCountUI() {
 }
 function saveLocalOnly() {
   localStorage.setItem('inventaire_catalog_v4', JSON.stringify(catalog));
+  localStorage.setItem('inventaire_meta_v5', JSON.stringify(codeMeta));
   updateCountUI();
 }
 function loadLocal() {
   try { catalog = JSON.parse(localStorage.getItem('inventaire_catalog_v4') || '{}'); } catch(e) { catalog = {}; }
+  try { codeMeta = JSON.parse(localStorage.getItem('inventaire_meta_v5') || '{}'); } catch(e) { codeMeta = {}; }
   updateCountUI();
 }
-function mergeCatalog(incoming) {
-  let added = 0;
-  Object.entries(incoming || {}).forEach(([code, name]) => {
-    const c = cleanCode(code);
-    const n = String(name || '').trim();
-    if (c && n && !catalog[c]) {
-      catalog[c] = n;
-      added++;
+
+// رجوع جميع الأكواد المرتبطة بنفس DESIGNATION مرتبة من الأقدم إلى الأحدث
+function getLinkedCodes(designation) {
+  const target = normText(designation);
+  if (!target) return [];
+  const list = [];
+  Object.entries(catalog).forEach(([code, des]) => {
+    if (normText(des) === target) {
+      list.push(cleanCode(code));
     }
   });
-  return added;
+  list.sort((a, b) => (codeMeta[a] || 1) - (codeMeta[b] || 1));
+  return list;
 }
 
 function initFirestoreSync() {
@@ -273,32 +281,34 @@ function initFirestoreSync() {
 function startFirestoreSync() {
   setCloudBadge('☁️ Lecture serveur...', 'cloud-wait');
 
-  // 1. قراءة مباشرة من السيرفر باش نتجاوزو الكاش القديم
   db.collection('catalog').get({ source: 'server' }).then(snapshot => {
     isCloudReady = true;
     const cloudCodes = new Set();
     let cloudAddedLocal = 0;
-    const cloudData = {};
 
     snapshot.forEach(doc => {
       const data = doc.data() || {};
       const code = cleanCode(data.code || doc.id);
       const name = String(data.name || '').trim();
+      const addedAt = (typeof data.addedAt === 'number' && data.addedAt > 0) ? data.addedAt : 1;
       if (code && name) {
         cloudCodes.add(code);
-        cloudData[code] = name;
         if (!catalog[code]) {
           catalog[code] = name;
           cloudAddedLocal++;
         }
+        if (!codeMeta[code] || addedAt > codeMeta[code]) {
+          codeMeta[code] = addedAt;
+        }
       }
     });
 
-    // إلا كان عندنا كودات محلياً ماشي فـ السيرفر (بحال 306 عند الحاسوب والسيرفر فيه 205)، نصيفطوهم
     const missingOnServer = [];
     Object.entries(catalog).forEach(([code, name]) => {
-      if (!cloudCodes.has(cleanCode(code)) && name) {
-        missingOnServer.push([code, name]);
+      const c = cleanCode(code);
+      if (!cloudCodes.has(c) && name) {
+        if (!codeMeta[c]) codeMeta[c] = Date.now();
+        missingOnServer.push([c, name, codeMeta[c]]);
       }
     });
 
@@ -312,7 +322,6 @@ function startFirestoreSync() {
       setCloudBadge(`☁️ Sync Firestore OK (${Object.keys(catalog).length})`, 'cloud-ok');
     }
 
-    // 2. نسمعو للتحديثات الحية من الأجهزة الأخرى
     listenRealtimeChanges();
 
   }).catch(err => {
@@ -323,9 +332,15 @@ function startFirestoreSync() {
         const data = doc.data() || {};
         const code = cleanCode(data.code || doc.id);
         const name = String(data.name || '').trim();
-        if (code && name && !catalog[code]) {
-          catalog[code] = name;
-          added++;
+        const addedAt = (typeof data.addedAt === 'number' && data.addedAt > 0) ? data.addedAt : 1;
+        if (code && name) {
+          if (!catalog[code]) {
+            catalog[code] = name;
+            added++;
+          }
+          if (!codeMeta[code] || addedAt > codeMeta[code]) {
+            codeMeta[code] = addedAt;
+          }
         }
       });
       if (added > 0) saveLocalOnly();
@@ -343,9 +358,15 @@ function listenRealtimeChanges() {
       const data = doc.data() || {};
       const code = cleanCode(data.code || doc.id);
       const name = String(data.name || '').trim();
-      if (code && name && !catalog[code]) {
-        catalog[code] = name;
-        added++;
+      const addedAt = (typeof data.addedAt === 'number' && data.addedAt > 0) ? data.addedAt : 1;
+      if (code && name) {
+        if (!catalog[code]) {
+          catalog[code] = name;
+          added++;
+        }
+        if (!codeMeta[code] || addedAt > codeMeta[code]) {
+          codeMeta[code] = addedAt;
+        }
       }
     });
     if (added > 0) {
@@ -358,6 +379,7 @@ function listenRealtimeChanges() {
 }
 
 function pushListToFirestore(entries) {
+  // entries: [[code, name, addedAt], ...]
   if (!authReady || !entries.length) return Promise.resolve();
   const chunks = [];
   for (let i = 0; i < entries.length; i += 400) {
@@ -366,10 +388,10 @@ function pushListToFirestore(entries) {
   return chunks.reduce((promise, chunk) => {
     return promise.then(() => {
       const batch = db.batch();
-      chunk.forEach(([code, name]) => {
+      chunk.forEach(([code, name, addedAt]) => {
         batch.set(
           db.collection('catalog').doc(safeDocId(code)),
-          { code: cleanCode(code), name: String(name) },
+          { code: cleanCode(code), name: String(name), addedAt: Number(addedAt || Date.now()) },
           { merge: true }
         );
       });
@@ -378,19 +400,12 @@ function pushListToFirestore(entries) {
   }, Promise.resolve());
 }
 
-function pushItemToFirestore(code, name) {
+function pushItemToFirestore(code, name, addedAt) {
   if (!code || !name || !authReady) return;
   db.collection('catalog').doc(safeDocId(code)).set(
-    { code: cleanCode(code), name: String(name) },
+    { code: cleanCode(code), name: String(name), addedAt: Number(addedAt || Date.now()) },
     { merge: true }
   ).catch(err => console.warn('Erreur write:', err));
-}
-
-function pushAllToFirestore() {
-  if (!authReady) return;
-  const entries = Object.entries(catalog);
-  if (!entries.length) return;
-  pushListToFirestore(entries);
 }
 
 /* =========================================================
@@ -486,28 +501,53 @@ function autoDetectColumns(rows) {
 }
 
 function importFromParsed(sheetName, headerIdx, colCode, colDes, rows) {
-  const incoming = {};
+  // خريطة DESIGNATION الموجودة باش نربطو الأكواد الجداد بنفس الاسم القديم بالضبط
+  const normToCanon = {};
+  Object.values(catalog).forEach(des => {
+    const k = normText(des);
+    if (k && !normToCanon[k]) normToCanon[k] = des;
+  });
+
+  const baseTs = Date.now();
+  let rowIndex = 0;
+  let totalInFile = 0;
+  let added = 0;
+  const newlyAdded = [];
   const start = headerIdx >= 0 ? headerIdx + 1 : 0;
+
   for (let i = start; i < rows.length; i++) {
     const r = rows[i];
     if (!r || !r.length) continue;
     const code = cleanCode(r[colCode]);
-    const des = String(r[colDes] || '').trim();
-    if (code && des && !incoming[code]) incoming[code] = des;
+    const rawDes = String(r[colDes] || '').trim();
+    if (!code || !rawDes) continue;
+
+    totalInFile++;
+    const k = normText(rawDes);
+    let canonDes = normToCanon[k];
+    if (!canonDes) {
+      canonDes = rawDes;
+      normToCanon[k] = canonDes;
+    }
+
+    if (!catalog[code]) {
+      const ts = baseTs + rowIndex;
+      catalog[code] = canonDes;
+      codeMeta[code] = ts;
+      newlyAdded.push([code, canonDes, ts]);
+      added++;
+    }
+    rowIndex++;
   }
-  const totalInFile = Object.keys(incoming).length;
+
   if (!totalInFile) {
     alert('Aucune ligne valide trouvée avec ces colonnes.');
     return;
   }
-  const added = mergeCatalog(incoming);
+
   saveLocalOnly();
 
   if (added > 0) {
-    const newlyAdded = [];
-    Object.entries(incoming).forEach(([c, d]) => {
-      if (catalog[c] === d) newlyAdded.push([c, d]);
-    });
     pushListToFirestore(newlyAdded);
     if (authReady) setCloudBadge(`☁️ Sync OK (${Object.keys(catalog).length})`, 'cloud-ok');
   }
@@ -825,7 +865,7 @@ function bindDesignationAutoSave(tdDes, tdEan) {
       if (!catalog[ean] || catalog[ean] !== val) {
         catalog[ean] = val;
         saveLocalOnly();
-        pushItemToFirestore(ean, val);
+        pushItemToFirestore(ean, val, codeMeta[ean] || Date.now());
         if (authReady) setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
       }
     }
@@ -859,8 +899,10 @@ function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
       } else if (curDes && curDes !== '...') {
         if (!catalog[newEan] || catalog[newEan] !== curDes) {
           catalog[newEan] = curDes;
+          // بما أن الكود تعدل يدوياً، كيتعتابر هو الكود الجديد
+          codeMeta[newEan] = Date.now();
           saveLocalOnly();
-          pushItemToFirestore(newEan, curDes);
+          pushItemToFirestore(newEan, curDes, codeMeta[newEan]);
           if (authReady) setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
         }
       }
@@ -880,32 +922,45 @@ function generateAll() {
 
   lines.forEach(line => {
     const cols = line.split('\t');
-    const originalCode = cleanCode(cols[0]);
-    let designation = (cols[1] || '').trim();
+    const inputCode = cleanCode(cols[0]);
+    let inputDes = (cols[1] || '').trim();
     const qte = (cols[2] || '').trim();
     const qteCtrl = (cols[3] || '').trim();
-    if (!originalCode) return;
+    if (!inputCode) return;
 
-    if (!designation && catalog[originalCode]) designation = catalog[originalCode];
+    // نحددو DESIGNATION الحقيقي من القاعدة أو من الإدخال
+    let designation = catalog[inputCode] || inputDes;
+
+    // إلا كانت DESIGNATION عندها أكثر من كود، ناخدو آخر كود (الجديد) أوتوماتيك
+    let displayCode = inputCode;
+    if (designation) {
+      const linked = getLinkedCodes(designation);
+      if (linked.length > 0) {
+        displayCode = linked[linked.length - 1]; // الأحدث (الكود الجديد)
+      }
+    }
 
     const tr = document.createElement('tr');
 
-    // 1. EAN modifiable
+    // 1. EAN modifiable (كيعرض الكود الجديد إلا كان كاين)
     const tdEan = document.createElement('td');
     tdEan.className = 'ean-cell';
     tdEan.setAttribute('contenteditable', 'true');
     tdEan.setAttribute('spellcheck', 'false');
-    tdEan.textContent = originalCode;
-    tdEan.dataset.ean = originalCode;
+    tdEan.textContent = displayCode;
+    tdEan.dataset.ean = displayCode;
+    if (displayCode !== inputCode) {
+      tdEan.title = 'Code initial : ' + inputCode;
+    }
     tr.appendChild(tdEan);
 
-    // 2. BALISAGE
+    // 2. BALISAGE (باركود الكود الجديد)
     const tdBarcode = document.createElement('td');
     tdBarcode.className = 'barcode-cell';
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     tdBarcode.appendChild(svg);
-    const res = renderBarcodeToSvg(svg, originalCode, barHeight, showText);
-    tdEan.dataset.code = res.finalCode || originalCode;
+    const res = renderBarcodeToSvg(svg, displayCode, barHeight, showText);
+    tdEan.dataset.code = res.finalCode || displayCode;
     if (res.rendered) successCount++;
     tr.appendChild(tdBarcode);
 
