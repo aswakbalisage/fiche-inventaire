@@ -58,7 +58,18 @@
   th { background: #fff; font-weight: bold; font-size: 11px; text-transform: uppercase; padding: 5px 2px; }
   th.sub-header { font-size: 10px; font-weight: normal; }
   td.ean-cell { font-size: 11px; direction: ltr; white-space: nowrap; padding: 2px; }
-  td.barcode-cell svg { max-width: 100%; height: auto; display: block; margin: auto; }
+  td.barcode-cell {
+  text-align: center !important;
+  vertical-align: middle !important;
+  padding: 4px 2px !important;
+}
+td.barcode-cell svg {
+  display: inline-block !important;
+  vertical-align: middle !important;
+  max-width: 100% !important;
+  height: auto !important;
+  margin: 0 auto !important;
+}
   td.designation-cell { font-size: 12px; font-weight: bold; text-align: center; }
   td.qte-cell { font-size: 15px; }
   [contenteditable="true"] { cursor: text; }
@@ -146,18 +157,18 @@
   <table id="inventoryTable">
     <thead>
       <tr>
-        <th rowspan="2" style="width: 10%;">EAN</th>
-        <th rowspan="2" style="width: 14%;">BALISAGE</th>
-        <th rowspan="2" style="width: 24%;">DESIGNATION</th>
-        <th colspan="2" style="width: 11.5%;">RANGEMENT DES ARTICLES</th>
-        <th rowspan="2" style="width: 5.5%;">QTE</th>
-        <th rowspan="2" style="width: 10%;">QTE CONTROLEE</th>
-        <th rowspan="2" style="width: 7%;">SCANNING</th>
-        <th rowspan="2" style="width: 8%;">CONTROLE SCANNING</th>
+        <th rowspan="2" style="width: 8.5%;">EAN</th>
+        <th rowspan="2" style="width: 13.5%;">BALISAGE</th>
+        <th rowspan="2" style="width: 29%;">DESIGNATION</th>
+        <th colspan="2" style="width: 12%;">RANGEMENT DES ARTICLES</th>
+        <th rowspan="2" style="width: 6%;">QTE</th>
+        <th rowspan="2" style="width: 8%;">QTE CONTROLEE</th>
+        <th rowspan="2" style="width: 11.5%;">SCANNING</th>
+        <th rowspan="2" style="width: 11.5%;">CONTROLE SCANNING</th>
       </tr>
       <tr>
-        <th class="sub-header" style="width: 5.75%;">N° CARTON</th>
-        <th class="sub-header" style="width: 5.75%;">N° PALETTE</th>
+        <th class="sub-header" style="width: 6%;">N° CARTON</th>
+        <th class="sub-header" style="width: 6%;">N° PALETTE</th>
       </tr>
     </thead>
     <tbody id="tableBody"></tbody>
@@ -731,6 +742,20 @@ function isValidEan8(c) {
   return /^\d{8}$/.test(c) && calcEan8Check(c.slice(0,7)) === parseInt(c[7],10);
 }
 
+function centerBarcodeSvg(svg) {
+  const w = svg.getAttribute('width') || (svg.width && svg.width.baseVal ? svg.width.baseVal.value : 0);
+  const h = svg.getAttribute('height') || (svg.height && svg.height.baseVal ? svg.height.baseVal.value : 0);
+  if (w && h) {
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  }
+  svg.style.display = 'block';
+  svg.style.marginLeft = 'auto';
+  svg.style.marginRight = 'auto';
+  svg.style.maxWidth = '100%';
+  svg.style.height = 'auto';
+}
+
 function renderBarcodeToSvg(svg, rawCode, barHeight, showText) {
   while (svg.firstChild) svg.removeChild(svg.firstChild);
   const codeStr = cleanCode(rawCode);
@@ -755,8 +780,9 @@ function renderBarcodeToSvg(svg, rawCode, barHeight, showText) {
       displayValue: showText,
       fontSize: 11,
       textMargin: 2,
-      margin: 2
+      margin: 4
     });
+    centerBarcodeSvg(svg);
     return { rendered: true, finalCode: code };
   } catch(e) {
     try {
@@ -768,8 +794,9 @@ function renderBarcodeToSvg(svg, rawCode, barHeight, showText) {
         displayValue: showText,
         fontSize: 11,
         textMargin: 2,
-        margin: 2
+        margin: 4
       });
+      centerBarcodeSvg(svg);
       return { rendered: true, finalCode: code };
     } catch(e2) {
       const errText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
