@@ -3,11 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
 <title>Inventaire</title>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<!-- ExcelJS pour export Excel avec images et styles exacts -->
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -91,7 +90,7 @@
 
   <div class="buttons no-print">
     <button class="btn-primary" onclick="generateAll()">Générer le tableau</button>
-    <button class="btn-excel" id="btnExportExcel" onclick="exportToExcel()">💾 Enregistrer Excel</button>
+    <button class="btn-excel" onclick="exportToExcel()">💾 Enregistrer Excel</button>
     <button class="btn-print" onclick="window.print()">🖨️ Imprimer</button>
     <button class="btn-clear" onclick="clearAll()">Tout effacer</button>
     <button class="btn-base" onclick="toggleBase()">📚 Base produits (Excel / HTML)</button>
@@ -167,19 +166,26 @@
 
 <script>
 /* =========================================================
-   1. CONFIGURATION FIREBASE
+   1. CONFIGURATION FIREBASE (COMPAT)
    ========================================================= */
 const firebaseConfig = {
-  apiKey: "AIzaSyDhuhfrhHHIKT1L7wSXl9K7QHDnd6JxOnQ",
+  apiKey: "AIzaSyDhuhfrhHHIKT1L7wSX19K7QHDnd6JxOnQ",
   authDomain: "inventaire-barcode.firebaseapp.com",
   projectId: "inventaire-barcode",
   storageBucket: "inventaire-barcode.firebasestorage.app",
   messagingSenderId: "138554415606",
-  appId: "1:138554415606:web:c56fac60862bc7b49f0fd7"
+  appId: "1:138554415606:web:2d08f71c93d50ef29f0fd7"
 };
 
-initializeApp(firebaseConfig);
+firebase.initializeApp(firebaseConfig);
+
 const db = firebase.firestore();
+try {
+  db.settings({ experimentalForceLongPolling: true, merge: true });
+} catch (e) {
+  console.warn('Firestore settings:', e);
+}
+
 const auth = firebase.auth();
 
 let catalog = {};
@@ -233,12 +239,34 @@ function mergeCatalog(incoming) {
 
 function initFirestoreSync() {
   setCloudBadge('☁️ Connexion Firestore...', 'cloud-wait');
-  auth.signInAnonymously().catch(err => {
+
+  // مؤقت 12 ثانية للمصادقة باش ما تعلقش الصفحة
+  const authTimeout = setTimeout(() => {
+    if (!isCloudReady) {
+      setCloudBadge('☁️ Auth timeout - Mode local', 'cloud-err');
+    }
+  }, 12000);
+
+  auth.signInAnonymously().then(() => {
+    clearTimeout(authTimeout);
+    console.log('Auth anonyme OK');
+  }).catch(err => {
+    clearTimeout(authTimeout);
     console.warn('Auth anonyme échouée:', err);
-    setCloudBadge('☁️ Auth échouée', 'cloud-err');
+    setCloudBadge('☁️ Auth échouée - Mode local', 'cloud-err');
   });
+
+  // مؤقت 15 ثانية لقراءة Firestore
+  const snapTimeout = setTimeout(() => {
+    if (!isCloudReady) {
+      setCloudBadge('☁️ Sync timeout - Mode local', 'cloud-err');
+    }
+  }, 15000);
+
   db.collection('catalog').onSnapshot(snapshot => {
     isCloudReady = true;
+    clearTimeout(snapTimeout);
+
     let cloudAdded = 0;
     snapshot.forEach(doc => {
       const data = doc.data();
@@ -250,27 +278,35 @@ function initFirestoreSync() {
       }
     });
     if (cloudAdded > 0) saveLocalOnly();
+
+    // إرسال ما هو محلي للسحاب إلا كان ناقص
+    pushAllToFirestore();
+
     setCloudBadge(`☁️ Sync Firestore OK (${Object.keys(catalog).length})`, 'cloud-ok');
   }, err => {
+    clearTimeout(snapTimeout);
     console.error('Erreur Firestore:', err);
-    setCloudBadge('☁️ Erreur Firestore', 'cloud-err');
+    setCloudBadge('☁️ Erreur Firestore - Mode local', 'cloud-err');
   });
-  setTimeout(() => { if (isCloudReady) pushAllToFirestore(); }, 1500);
 }
 
 function pushItemToFirestore(code, name) {
-  if (!code || !name) return;
+  if (!code || !name || !isCloudReady) return;
   db.collection('catalog').doc(safeDocId(code)).set(
-    { code: cleanCode(code), name: String(name) }, { merge: true }
+    { code: cleanCode(code), name: String(name) },
+    { merge: true }
   ).catch(err => console.warn('Erreur write:', err));
 }
+
 function pushAllToFirestore() {
+  if (!isCloudReady) return;
   const entries = Object.entries(catalog);
   if (!entries.length) return;
   const batch = db.batch();
   entries.forEach(([code, name]) => {
     batch.set(db.collection('catalog').doc(safeDocId(code)),
-      { code: cleanCode(code), name: String(name) }, { merge: true });
+      { code: cleanCode(code), name: String(name) },
+      { merge: true });
   });
   batch.commit().catch(err => console.warn('Erreur batch:', err));
 }
@@ -389,7 +425,7 @@ function importFromParsed(sheetName, headerIdx, colCode, colDes, rows) {
     Object.entries(incoming).forEach(([c, d]) => {
       if (catalog[c] === d) pushItemToFirestore(c, d);
     });
-    setCloudBadge(`☁️ Sync OK (+${added})`, 'cloud-ok');
+    if (isCloudReady) setCloudBadge(`☁️ Sync OK (+${added})`, 'cloud-ok');
   }
 
   document.getElementById('mappingBox').style.display = 'none';
@@ -477,7 +513,7 @@ function handleCatalogFile(e) {
 }
 
 /* =========================================================
-   4. MAPPAGE MANUEL (SECOURS)
+   4. MAPPAGE MANUEL
    ========================================================= */
 function openManualMapping(sheets) {
   const box = document.getElementById('mappingBox');
@@ -690,7 +726,7 @@ function bindDesignationAutoSave(tdDes, tdEan) {
         catalog[ean] = val;
         saveLocalOnly();
         pushItemToFirestore(ean, val);
-        setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
+        if (isCloudReady) setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
       }
     }
   });
@@ -725,7 +761,7 @@ function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
           catalog[newEan] = curDes;
           saveLocalOnly();
           pushItemToFirestore(newEan, curDes);
-          setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
+          if (isCloudReady) setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
         }
       }
     }
@@ -754,7 +790,7 @@ function generateAll() {
 
     const tr = document.createElement('tr');
 
-    // 1. EAN
+    // 1. EAN modifiable
     const tdEan = document.createElement('td');
     tdEan.className = 'ean-cell';
     tdEan.setAttribute('contenteditable', 'true');
@@ -803,218 +839,68 @@ function generateAll() {
 }
 
 /* =========================================================
-   6. EXPORT EXCEL AVEC IMAGES (EXCELJS)
+   6. EXPORT EXCEL
    ========================================================= */
-function svgToPngBase64(svgElement, scale = 2) {
-  return new Promise((resolve, reject) => {
-    const rect = svgElement.getBoundingClientRect();
-    const width = Math.max(Math.ceil(rect.width) || 180, 120);
-    const height = Math.max(Math.ceil(rect.height) || 60, 40);
-
-    const clone = svgElement.cloneNode(true);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('width', width);
-    clone.setAttribute('height', height);
-
-    const serializer = new XMLSerializer();
-    const svgStr = serializer.serializeToString(clone);
-    const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(svgBlob);
-
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.ceil(width * scale);
-        canvas.height = Math.ceil(height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
-        const dataUrl = canvas.toDataURL('image/png');
-        resolve({
-          base64: dataUrl.split(',')[1],
-          width: canvas.width / scale,
-          height: canvas.height / scale
-        });
-      } catch(err) {
-        URL.revokeObjectURL(url);
-        reject(err);
-      }
-    };
-    img.onerror = (err) => {
-      URL.revokeObjectURL(url);
-      reject(err);
-    };
-    img.src = url;
-  });
-}
-
-async function exportToExcel() {
+function exportToExcel() {
   const rows = document.querySelectorAll('#tableBody tr');
   if (!rows.length) {
     alert('Le tableau est vide. Générez d\'abord le tableau.');
     return;
   }
 
-  const btn = document.getElementById('btnExportExcel');
-  const oldText = btn.textContent;
-  btn.textContent = '⏳ Exportation...';
-  btn.disabled = true;
+  const aoa = [];
+  aoa.push([
+    'EAN', 'BALISAGE', 'DESIGNATION', 'RANGEMENT DES ARTICLES', '',
+    'QTE', 'QTE CONTROLEE', 'SCANNING', 'CONTROLE SCANNING'
+  ]);
+  aoa.push([
+    '', '', '', 'N° CARTON', 'N° PALETTE', '', '', '', ''
+  ]);
 
-  try {
-    const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet('Inventaire', {
-      views: [{ state: 'frozen', ySplit: 2 }]
-    });
+  rows.forEach(tr => {
+    const tds = tr.querySelectorAll('td');
+    if (tds.length < 9) return;
+    const ean = tds[0].textContent.trim();
+    const codeBar = tds[0].dataset.code || ean;
+    const des = tds[2].textContent.trim();
+    const carton = tds[3].textContent.trim();
+    const palette = tds[4].textContent.trim();
+    const qte = tds[5].textContent.trim();
+    const qteCtrl = tds[6].textContent.trim();
+    const scan = tds[7].textContent.trim();
+    const ctrlScan = tds[8].textContent.trim();
 
-    // Largeurs des colonnes (A à I)
-    ws.columns = [
-      { width: 16 }, // A EAN
-      { width: 22 }, // B BALISAGE
-      { width: 38 }, // C DESIGNATION
-      { width: 11 }, // D N° CARTON
-      { width: 11 }, // E N° PALETTE
-      { width: 8 },  // F QTE
-      { width: 13 }, // G QTE CONTROLEE
-      { width: 15 }, // H SCANNING
-      { width: 18 }  // I CONTROLE SCANNING
-    ];
+    aoa.push([ean, codeBar, des, carton, palette, qte, qteCtrl, scan, ctrlScan]);
+  });
 
-    // --- En-têtes fusionnés exactement comme le site ---
-    ws.mergeCells('A1:A2');
-    ws.mergeCells('B1:B2');
-    ws.mergeCells('C1:C2');
-    ws.mergeCells('D1:E1');
-    ws.mergeCells('F1:F2');
-    ws.mergeCells('G1:G2');
-    ws.mergeCells('H1:H2');
-    ws.mergeCells('I1:I2');
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
 
-    ws.getCell('A1').value = 'EAN';
-    ws.getCell('B1').value = 'BALISAGE';
-    ws.getCell('C1').value = 'DESIGNATION';
-    ws.getCell('D1').value = 'RANGEMENT DES ARTICLES';
-    ws.getCell('F1').value = 'QTE';
-    ws.getCell('G1').value = 'QTE CONTROLEE';
-    ws.getCell('H1').value = 'SCANNING';
-    ws.getCell('I1').value = 'CONTROLE SCANNING';
+  ws['!merges'] = [
+    { s: { r: 0, c: 0 }, e: { r: 1, c: 0 } },
+    { s: { r: 0, c: 1 }, e: { r: 1, c: 1 } },
+    { s: { r: 0, c: 2 }, e: { r: 1, c: 2 } },
+    { s: { r: 0, c: 3 }, e: { r: 0, c: 4 } },
+    { s: { r: 0, c: 5 }, e: { r: 1, c: 5 } },
+    { s: { r: 0, c: 6 }, e: { r: 1, c: 6 } },
+    { s: { r: 0, c: 7 }, e: { r: 1, c: 7 } },
+    { s: { r: 0, c: 8 }, e: { r: 1, c: 8 } }
+  ];
 
-    ws.getCell('D2').value = 'N° CARTON';
-    ws.getCell('E2').value = 'N° PALETTE';
+  ws['!cols'] = [
+    { wch: 18 }, { wch: 18 }, { wch: 38 }, { wch: 12 }, { wch: 12 },
+    { wch: 8 }, { wch: 14 }, { wch: 16 }, { wch: 20 }
+  ];
 
-    const thinBorder = {
-      top: { style: 'thin', color: { argb: 'FF000000' } },
-      left: { style: 'thin', color: { argb: 'FF000000' } },
-      bottom: { style: 'thin', color: { argb: 'FF000000' } },
-      right: { style: 'thin', color: { argb: 'FF000000' } }
-    };
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Inventaire');
 
-    for (let r = 1; r <= 2; r++) {
-      for (let c = 1; c <= 9; c++) {
-        const cell = ws.getCell(r, c);
-        cell.font = { name: 'Arial', size: 10, bold: true };
-        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-        cell.border = thinBorder;
-      }
-    }
-    ws.getRow(1).height = 24;
-    ws.getRow(2).height = 20;
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  const fileName = `Fiche_Inventaire_${yyyy}-${mm}-${dd}.xlsx`;
 
-    // --- Lignes de données ---
-    for (let i = 0; i < rows.length; i++) {
-      const tr = rows[i];
-      const tds = tr.querySelectorAll('td');
-      if (tds.length < 9) continue;
-
-      const rowNum = i + 3;
-      const excelRow = ws.getRow(rowNum);
-      excelRow.height = 78; // hauteur pour contenir le code-barres
-
-      const ean = tds[0].textContent.trim();
-      const des = tds[2].textContent.trim();
-      const carton = tds[3].textContent.trim();
-      const palette = tds[4].textContent.trim();
-      const qte = tds[5].textContent.trim();
-      const qteCtrl = tds[6].textContent.trim();
-      const scan = tds[7].textContent.trim();
-      const ctrlScan = tds[8].textContent.trim();
-
-      const vals = [ean, '', des, carton, palette, qte, qteCtrl, scan, ctrlScan];
-      for (let c = 1; c <= 9; c++) {
-        const cell = ws.getCell(rowNum, c);
-        cell.value = vals[c - 1];
-        cell.border = thinBorder;
-        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-        if (c === 3) {
-          cell.font = { name: 'Arial', size: 10, bold: true };
-        } else if (c === 6 || c === 7) {
-          cell.font = { name: 'Arial', size: 13, bold: false };
-        } else {
-          cell.font = { name: 'Arial', size: 10 };
-        }
-      }
-
-      // Convertir le SVG du code-barres en image PNG et l'insérer dans BALISAGE (col B)
-      const svg = tds[1].querySelector('svg');
-      if (svg) {
-        try {
-          const png = await svgToPngBase64(svg, 2);
-          const imgId = wb.addImage({ base64: png.base64, extension: 'png' });
-
-          // Ajuster l'image pour qu'elle tienne dans la cellule B (largeur ~155px, hauteur ~95px)
-          const maxW = 138;
-          const maxH = 64;
-          const scale = Math.min(maxW / png.width, maxH / png.height);
-          const drawW = png.width * scale;
-          const drawH = png.height * scale;
-
-          const colWidthPx = 155;
-          const rowHeightPx = 78 * 1.333; // ~104px
-          const offX = Math.max(4, (colWidthPx - drawW) / 2);
-          const offY = Math.max(4, (rowHeightPx - drawH) / 2);
-
-          ws.addImage(imgId, {
-            tl: {
-              col: 1 + (offX / colWidthPx),
-              row: (rowNum - 1) + (offY / rowHeightPx)
-            },
-            ext: { width: drawW, height: drawH }
-          });
-        } catch(err) {
-          // Fallback : mettre le code texte si conversion échoue
-          ws.getCell(rowNum, 2).value = tds[0].dataset.code || ean;
-        }
-      }
-    }
-
-    // Générer et télécharger le fichier .xlsx
-    const buffer = await wb.xlsx.writeBuffer();
-    const blob = new Blob([buffer], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-
-    const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const dd = String(now.getDate()).padStart(2, '0');
-    a.href = url;
-    a.download = `Fiche_Inventaire_${yyyy}-${mm}-${dd}.xlsx`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-
-  } catch (err) {
-    console.error(err);
-    alert('Erreur lors de l\'export Excel : ' + err.message);
-  } finally {
-    btn.textContent = oldText;
-    btn.disabled = false;
-  }
+  XLSX.writeFile(wb, fileName);
 }
 
 loadLocal();
