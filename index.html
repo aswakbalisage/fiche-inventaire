@@ -169,12 +169,12 @@
    1. CONFIGURATION FIREBASE (COMPAT)
    ========================================================= */
 const firebaseConfig = {
-  apiKey: "AIzaSyAw7lpELzVr8gYtXwnFr_d6P7sHBn9_Bkg",
+  apiKey: "AIzaSyDhuhfrhHHIKT1L7wSX19K7QHDnd6JxOnQ",
   authDomain: "inventaire-barcode.firebaseapp.com",
   projectId: "inventaire-barcode",
   storageBucket: "inventaire-barcode.firebasestorage.app",
   messagingSenderId: "138554415606",
-  appId: "1:138554415606:web:ee30ca9678cc3bd39f0fd7"
+  appId: "1:138554415606:web:2d08f71c93d50ef29f0fd7"
 };
 
 firebase.initializeApp(firebaseConfig);
@@ -189,6 +189,7 @@ try {
 const auth = firebase.auth();
 
 let catalog = {};
+let authReady = false;
 let isCloudReady = false;
 let parsedWorkbook = [];
 
@@ -240,58 +241,134 @@ function mergeCatalog(incoming) {
 function initFirestoreSync() {
   setCloudBadge('☁️ Connexion Firestore...', 'cloud-wait');
 
-  // مؤقت 12 ثانية للمصادقة باش ما تعلقش الصفحة
   const authTimeout = setTimeout(() => {
-    if (!isCloudReady) {
+    if (!authReady) {
       setCloudBadge('☁️ Auth timeout - Mode local', 'cloud-err');
     }
   }, 12000);
 
   auth.signInAnonymously().then(() => {
     clearTimeout(authTimeout);
+    authReady = true;
     console.log('Auth anonyme OK');
+    startFirestoreSync();
   }).catch(err => {
     clearTimeout(authTimeout);
     console.warn('Auth anonyme échouée:', err);
     setCloudBadge('☁️ Auth échouée - Mode local', 'cloud-err');
   });
+}
 
-  // مؤقت 15 ثانية لقراءة Firestore
-  const snapTimeout = setTimeout(() => {
-    if (!isCloudReady) {
-      setCloudBadge('☁️ Sync timeout - Mode local', 'cloud-err');
-    }
-  }, 15000);
+function startFirestoreSync() {
+  setCloudBadge('☁️ Lecture serveur...', 'cloud-wait');
 
-  db.collection('catalog').onSnapshot(snapshot => {
+  // 1. قراءة مباشرة من السيرفر باش نتجاوزو الكاش القديم
+  db.collection('catalog').get({ source: 'server' }).then(snapshot => {
     isCloudReady = true;
-    clearTimeout(snapTimeout);
+    const cloudCodes = new Set();
+    let cloudAddedLocal = 0;
+    const cloudData = {};
 
-    let cloudAdded = 0;
     snapshot.forEach(doc => {
-      const data = doc.data();
-      const code = data.code || doc.id;
-      const name = data.name;
-      if (code && name && !catalog[code]) {
-        catalog[code] = name;
-        cloudAdded++;
+      const data = doc.data() || {};
+      const code = cleanCode(data.code || doc.id);
+      const name = String(data.name || '').trim();
+      if (code && name) {
+        cloudCodes.add(code);
+        cloudData[code] = name;
+        if (!catalog[code]) {
+          catalog[code] = name;
+          cloudAddedLocal++;
+        }
       }
     });
-    if (cloudAdded > 0) saveLocalOnly();
 
-    // إرسال ما هو محلي للسحاب إلا كان ناقص
-    pushAllToFirestore();
+    // إلا كان عندنا كودات محلياً ماشي فـ السيرفر (بحال 306 عند الحاسوب والسيرفر فيه 205)، نصيفطوهم
+    const missingOnServer = [];
+    Object.entries(catalog).forEach(([code, name]) => {
+      if (!cloudCodes.has(cleanCode(code)) && name) {
+        missingOnServer.push([code, name]);
+      }
+    });
 
-    setCloudBadge(`☁️ Sync Firestore OK (${Object.keys(catalog).length})`, 'cloud-ok');
-  }, err => {
-    clearTimeout(snapTimeout);
-    console.error('Erreur Firestore:', err);
-    setCloudBadge('☁️ Erreur Firestore - Mode local', 'cloud-err');
+    if (cloudAddedLocal > 0) saveLocalOnly();
+
+    if (missingOnServer.length > 0) {
+      pushListToFirestore(missingOnServer).then(() => {
+        setCloudBadge(`☁️ Sync Firestore OK (${Object.keys(catalog).length})`, 'cloud-ok');
+      });
+    } else {
+      setCloudBadge(`☁️ Sync Firestore OK (${Object.keys(catalog).length})`, 'cloud-ok');
+    }
+
+    // 2. نسمعو للتحديثات الحية من الأجهزة الأخرى
+    listenRealtimeChanges();
+
+  }).catch(err => {
+    console.warn('Server fetch failed, trying cache:', err);
+    db.collection('catalog').get({ source: 'cache' }).then(snapshot => {
+      let added = 0;
+      snapshot.forEach(doc => {
+        const data = doc.data() || {};
+        const code = cleanCode(data.code || doc.id);
+        const name = String(data.name || '').trim();
+        if (code && name && !catalog[code]) {
+          catalog[code] = name;
+          added++;
+        }
+      });
+      if (added > 0) saveLocalOnly();
+      setCloudBadge(`☁️ Mode cache (${Object.keys(catalog).length})`, 'cloud-err');
+    }).catch(() => {
+      setCloudBadge('☁️ Hors ligne - Mode local', 'cloud-err');
+    });
   });
 }
 
+function listenRealtimeChanges() {
+  db.collection('catalog').onSnapshot(snapshot => {
+    let added = 0;
+    snapshot.forEach(doc => {
+      const data = doc.data() || {};
+      const code = cleanCode(data.code || doc.id);
+      const name = String(data.name || '').trim();
+      if (code && name && !catalog[code]) {
+        catalog[code] = name;
+        added++;
+      }
+    });
+    if (added > 0) {
+      saveLocalOnly();
+      setCloudBadge(`☁️ Sync Firestore OK (${Object.keys(catalog).length})`, 'cloud-ok');
+    }
+  }, err => {
+    console.warn('Listener error:', err);
+  });
+}
+
+function pushListToFirestore(entries) {
+  if (!authReady || !entries.length) return Promise.resolve();
+  const chunks = [];
+  for (let i = 0; i < entries.length; i += 400) {
+    chunks.push(entries.slice(i, i + 400));
+  }
+  return chunks.reduce((promise, chunk) => {
+    return promise.then(() => {
+      const batch = db.batch();
+      chunk.forEach(([code, name]) => {
+        batch.set(
+          db.collection('catalog').doc(safeDocId(code)),
+          { code: cleanCode(code), name: String(name) },
+          { merge: true }
+        );
+      });
+      return batch.commit().catch(err => console.warn('Batch error:', err));
+    });
+  }, Promise.resolve());
+}
+
 function pushItemToFirestore(code, name) {
-  if (!code || !name || !isCloudReady) return;
+  if (!code || !name || !authReady) return;
   db.collection('catalog').doc(safeDocId(code)).set(
     { code: cleanCode(code), name: String(name) },
     { merge: true }
@@ -299,16 +376,10 @@ function pushItemToFirestore(code, name) {
 }
 
 function pushAllToFirestore() {
-  if (!isCloudReady) return;
+  if (!authReady) return;
   const entries = Object.entries(catalog);
   if (!entries.length) return;
-  const batch = db.batch();
-  entries.forEach(([code, name]) => {
-    batch.set(db.collection('catalog').doc(safeDocId(code)),
-      { code: cleanCode(code), name: String(name) },
-      { merge: true });
-  });
-  batch.commit().catch(err => console.warn('Erreur batch:', err));
+  pushListToFirestore(entries);
 }
 
 /* =========================================================
@@ -422,10 +493,12 @@ function importFromParsed(sheetName, headerIdx, colCode, colDes, rows) {
   saveLocalOnly();
 
   if (added > 0) {
+    const newlyAdded = [];
     Object.entries(incoming).forEach(([c, d]) => {
-      if (catalog[c] === d) pushItemToFirestore(c, d);
+      if (catalog[c] === d) newlyAdded.push([c, d]);
     });
-    if (isCloudReady) setCloudBadge(`☁️ Sync OK (+${added})`, 'cloud-ok');
+    pushListToFirestore(newlyAdded);
+    if (authReady) setCloudBadge(`☁️ Sync OK (${Object.keys(catalog).length})`, 'cloud-ok');
   }
 
   document.getElementById('mappingBox').style.display = 'none';
@@ -726,7 +799,7 @@ function bindDesignationAutoSave(tdDes, tdEan) {
         catalog[ean] = val;
         saveLocalOnly();
         pushItemToFirestore(ean, val);
-        if (isCloudReady) setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
+        if (authReady) setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
       }
     }
   });
@@ -761,7 +834,7 @@ function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
           catalog[newEan] = curDes;
           saveLocalOnly();
           pushItemToFirestore(newEan, curDes);
-          if (isCloudReady) setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
+          if (authReady) setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
         }
       }
     }
