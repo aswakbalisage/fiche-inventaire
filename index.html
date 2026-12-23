@@ -181,7 +181,7 @@ firebase.initializeApp(firebaseConfig);
 
 const db = firebase.firestore();
 try {
-  db.settings({ experimentalForceLongPolling: true, merge: true });
+  db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
 } catch (e) {
   console.warn('Firestore settings:', e);
 }
