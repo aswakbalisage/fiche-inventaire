@@ -196,16 +196,33 @@
 
   td.ean-cell {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11.5px; font-weight: 600; direction: ltr; white-space: nowrap; padding: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    direction: ltr;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 6px 4px;
+    height: 1px;
   }
+  td.ean-cell br { display: none; }
+  td.ean-cell div { display: inline; }
 
   td.barcode-cell {
     text-align: center !important; vertical-align: middle !important; padding: 5px 3px !important;
   }
 
   td.barcode-cell svg {
-    display: inline-block !important; vertical-align: middle !important;
-    max-width: 100% !important; height: auto !important; margin: 0 auto !important;
+    display: inline-block;
+    vertical-align: middle;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    background: transparent !important;
+  }
+
+  td.barcode-cell svg.svg-hidden {
+    display: none !important;
   }
 
   td.designation-cell { font-size: 12px; font-weight: 700; text-align: center; color: #0f172a; }
@@ -892,22 +909,17 @@ function parseLinesToIncoming(text) {
     const upper = line.toUpperCase();
     if (ignoreWords.some(w => upper.includes(w)) && !/\b\d{7,14}\b/.test(line)) continue;
 
-    // تجاهل السطور اللي ما فيهاش إلا أرقام متفرقة
     const matches = line.match(/\b\d{7,14}\b/g);
     if (!matches) continue;
 
     for (const eanCandidate of matches) {
-      // غالباً الكود الأول هو EAN
       const pos = line.indexOf(eanCandidate);
       let rest = line.slice(pos + eanCandidate.length).trim();
 
-      // حيد تكرار الباركود المقطع (مثال: 0 370008 081906)
       rest = rest.replace(/^\d\s+\d{5,6}\s+\d{5,6}\b/, '').trim();
-      // حيد أرقام منفصلة فـ الأول أو فالآخر (QTE، إلخ)
       rest = rest.replace(/^[\d\s\-]+/, '').trim();
       rest = rest.replace(/\s+\d{1,4}(\s+\d{1,4})*\s*$/, '').trim();
 
-      // خاص الاسم يكون فيه على الأقل حرفين
       if (/[A-Za-zÀ-ÿ\u0600-\u06FF]{2,}/.test(rest)) {
         if (!incoming[eanCandidate]) {
           incoming[eanCandidate] = rest;
@@ -937,7 +949,6 @@ async function handlePdfFile(arrayBuffer, fileName) {
     const items = textContent.items || [];
 
     if (items.length > 0) {
-      // تجميع العناصر فـ سطور حسب إحداثيات y
       const rowsMap = new Map();
       items.forEach(it => {
         const str = String(it.str || '').trim();
@@ -958,7 +969,6 @@ async function handlePdfFile(arrayBuffer, fileName) {
         const joined = rowTexts.join(' ').trim();
         if (joined) pageLines.push(joined);
 
-        // استخراج مباشر بالعمودين (EAN + designation) إلا كانت السطر فيه EAN
         const eanToken = rowTexts.find(t => /^\d{7,14}$/.test(t));
         if (eanToken) {
           const desParts = rowItems
@@ -978,7 +988,6 @@ async function handlePdfFile(arrayBuffer, fileName) {
         if (!incoming[k]) incoming[k] = v;
       });
     } else {
-      // PDF مصوّر (Scan) => OCR
       usedOcr = true;
       const viewport = page.getViewport({ scale: 2 });
       const canvas = document.createElement('canvas');
@@ -1026,7 +1035,6 @@ async function handleCatalogFile(e) {
   const ext = file.name.split('.').pop().toLowerCase();
   const reader = new FileReader();
 
-  // PDF
   if (ext === 'pdf') {
     const buf = await file.arrayBuffer();
     try {
@@ -1039,7 +1047,6 @@ async function handleCatalogFile(e) {
     return;
   }
 
-  // Images
   if (['png', 'jpg', 'jpeg', 'webp', 'bmp'].includes(ext)) {
     try {
       await handleImageFile(file);
@@ -1051,7 +1058,6 @@ async function handleCatalogFile(e) {
     return;
   }
 
-  // Excel / CSV / HTML
   reader.onload = function(ev) {
     let sheets = [];
     try {
@@ -1262,11 +1268,13 @@ function centerBarcodeSvg(svg) {
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   }
-  svg.style.display = 'block';
+  svg.classList.remove('svg-hidden');
+  svg.style.display = 'inline-block';
   svg.style.marginLeft = 'auto';
   svg.style.marginRight = 'auto';
   svg.style.maxWidth = '100%';
   svg.style.height = 'auto';
+  svg.style.background = 'transparent';
 }
 
 function clearBarcodeSvg(svg) {
@@ -1275,13 +1283,17 @@ function clearBarcodeSvg(svg) {
   svg.removeAttribute('width');
   svg.removeAttribute('height');
   svg.removeAttribute('viewBox');
+  svg.classList.add('svg-hidden');
+  svg.style.display = 'none';
 }
 
-// ترسم الباركود بلا ما تضيف check digit لكود 12 رقم إلا إلا كان مدرج فـ القاعدة
 function renderBarcodeToSvg(svg, rawCode, barHeight, showText, allow12Auto = true) {
   while (svg.firstChild) svg.removeChild(svg.firstChild);
   const codeStr = cleanCode(rawCode);
-  if (!codeStr) return { rendered: false, finalCode: '' };
+  if (!codeStr) {
+    clearBarcodeSvg(svg);
+    return { rendered: false, finalCode: '' };
+  }
 
   let code = codeStr, chosenFormat = 'CODE128';
   if (/^\d{12}$/.test(code) && allow12Auto) {
@@ -1305,7 +1317,8 @@ function renderBarcodeToSvg(svg, rawCode, barHeight, showText, allow12Auto = tru
       displayValue: showText,
       fontSize: 11,
       textMargin: 2,
-      margin: 4
+      margin: 4,
+      background: "transparent"
     });
     centerBarcodeSvg(svg);
     return { rendered: true, finalCode: code };
@@ -1319,7 +1332,8 @@ function renderBarcodeToSvg(svg, rawCode, barHeight, showText, allow12Auto = tru
         displayValue: showText,
         fontSize: 11,
         textMargin: 2,
-        margin: 4
+        margin: 4,
+        background: "transparent"
       });
       centerBarcodeSvg(svg);
       return { rendered: true, finalCode: code };
@@ -1339,6 +1353,7 @@ function clearAll() {
 function bindDesignationAutoSave(tdDes, tdEan) {
   tdDes.addEventListener('blur', () => {
     const val = tdDes.textContent.trim();
+    tdDes.dataset.originalDes = val;
     const ean = cleanCode(tdEan.dataset.ean || tdEan.textContent);
     if (ean && val && val !== '...') {
       const key = (ean in catalog) ? ean : (findCatalogCode(ean) || ean);
@@ -1353,13 +1368,17 @@ function bindDesignationAutoSave(tdDes, tdEan) {
   });
 }
 
-// التعديل اللحظي للـ EAN
+// التعديل اللحظي للـ EAN بدون تضخم الخانة وبدون فقدان الرجوع
 function handleLiveEanChange(tdEan, tdBarcode, tdDes, barHeight) {
-  const raw = cleanCode(tdEan.textContent);
+  const raw = cleanCode(tdEan.textContent.replace(/[\r\n]+/g, ''));
   const svg = tdBarcode.querySelector('svg');
   tdEan.dataset.ean = raw;
 
-  // 1. إلا كان الكود خاوي => نحيّدو الباركود والاسم فوراً
+  const origCode = cleanCode(tdEan.dataset.originalCode || '');
+  const origInput = cleanCode(tdEan.dataset.inputCode || '');
+  const origDes = tdDes.dataset.originalDes || '';
+
+  // 1) إذا فارغ => إخفاء الباركود والاسم
   if (!raw) {
     clearBarcodeSvg(svg);
     tdDes.textContent = '';
@@ -1367,20 +1386,25 @@ function handleLiveEanChange(tdEan, tdBarcode, tdDes, barHeight) {
     return;
   }
 
-  // 2. نلقاو الكود بالضبط فـ القاعدة (بلا auto-repair للصفر باش إلا نقصتي رقم يختفي)
-  let exactMatch = '';
-  if (raw in catalog) {
-    exactMatch = raw;
-  }
-
-  if (exactMatch) {
-    const res = renderBarcodeToSvg(svg, exactMatch, barHeight, true, true);
-    tdEan.dataset.code = res.finalCode || exactMatch;
-    tdDes.textContent = catalog[exactMatch] || '';
+  // 2) إذا رجع الكود الأصلي أو كود الإدخال الأصلي => استرجاع فوري للباركود والاسم
+  if (raw === origCode || raw === origInput) {
+    const targetCode = (origCode && raw === origCode) ? origCode : raw;
+    const res = renderBarcodeToSvg(svg, targetCode, barHeight, true, true);
+    tdEan.dataset.code = res.finalCode || targetCode;
+    let des = catalog[targetCode] || catalog[origInput] || origDes || '';
+    tdDes.textContent = des;
     return;
   }
 
-  // 3. إلا ماشي موجود فـ القاعدة: واش هو EAN كامل صحيح بحد ذاته (13 أو 8)؟
+  // 3) مطابقة تامة في القاعدة
+  if (raw in catalog) {
+    const res = renderBarcodeToSvg(svg, raw, barHeight, true, true);
+    tdEan.dataset.code = res.finalCode || raw;
+    tdDes.textContent = catalog[raw] || '';
+    return;
+  }
+
+  // 4) كود كامل صحيح بذاته (13 رقم EAN-13 صحيح أو 8 أرقام EAN-8 صحيح)
   const isCompleteValidEan =
     (/^\d{13}$/.test(raw) && isValidEan13(raw)) ||
     (/^\d{8}$/.test(raw) && isValidEan8(raw));
@@ -1388,13 +1412,15 @@ function handleLiveEanChange(tdEan, tdBarcode, tdDes, barHeight) {
   if (isCompleteValidEan) {
     const res = renderBarcodeToSvg(svg, raw, barHeight, true, false);
     tdEan.dataset.code = res.finalCode || raw;
-    tdDes.textContent = '';
-  } else {
-    // أي كود ناقص (مثلاً 12 من 13، ولا 11 من 12...) => الباركود والاسم يختفيو فوراً
-    clearBarcodeSvg(svg);
-    tdDes.textContent = '';
-    tdEan.dataset.code = '';
+    const found = findCatalogCode(raw);
+    tdDes.textContent = (found && catalog[found]) ? catalog[found] : '';
+    return;
   }
+
+  // 5) أي كود ناقص أو غير صالح (مثلاً نقص رقم) => إخفاء الباركود والاسم فوراً
+  clearBarcodeSvg(svg);
+  tdDes.textContent = '';
+  tdEan.dataset.code = '';
 }
 
 function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
@@ -1405,19 +1431,25 @@ function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
     }
   });
 
-  // لحظي مع كل حرف / حذف
+  // منع لصق أسطر متعددة أو مسافات تكسر الخانة
+  tdEan.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData('text') || '';
+    const cleaned = text.replace(/\s+/g, '').replace(/[\r\n]+/g, '');
+    document.execCommand('insertText', false, cleaned);
+  });
+
   tdEan.addEventListener('input', () => {
     handleLiveEanChange(tdEan, tdBarcode, tdDes, barHeight);
   });
 
-  // عند الخروج من الخانة
   tdEan.addEventListener('blur', () => {
+    const raw = cleanCode(tdEan.textContent.replace(/[\r\n]+/g, ''));
+    tdEan.textContent = raw;
     handleLiveEanChange(tdEan, tdBarcode, tdDes, barHeight);
 
-    const raw = cleanCode(tdEan.dataset.ean || '');
     if (!raw) return;
 
-    // إلا كان كود جديد كامل (13 أو 8) وكان عندو اسم، نحفظوه فـ القاعدة
     const curDes = tdDes.textContent.trim();
     const isCompleteValidEan =
       (/^\d{13}$/.test(raw) && isValidEan13(raw)) ||
@@ -1457,7 +1489,6 @@ function generateAll() {
 
     let displayCode = inputCode;
 
-    // إلا كان DESIGNATION مشترك مع كود جديد آخر، ناخدو الكود الأحدث
     if (designation) {
       const linked = getLinkedCodes(designation);
       if (linked.length > 0) {
@@ -1480,6 +1511,8 @@ function generateAll() {
     tdEan.setAttribute('spellcheck', 'false');
     tdEan.textContent = displayCode;
     tdEan.dataset.ean = displayCode;
+    tdEan.dataset.originalCode = displayCode;
+    tdEan.dataset.inputCode = inputCode;
     if (displayCode !== inputCode) {
       tdEan.title = 'Code initial : ' + inputCode;
     }
@@ -1491,8 +1524,7 @@ function generateAll() {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     tdBarcode.appendChild(svg);
 
-    // إلا الكود معروف أو كامل، نرسم الباركود
-    const isKnown = (displayCode in catalog) || findCatalogCode(displayCode);
+    const isKnown = (displayCode in catalog);
     const isFullValid =
       (/^\d{13}$/.test(displayCode) && isValidEan13(displayCode)) ||
       (/^\d{8}$/.test(displayCode) && isValidEan8(displayCode)) ||
@@ -1503,6 +1535,7 @@ function generateAll() {
       tdEan.dataset.code = res.finalCode || displayCode;
       if (res.rendered) successCount++;
     } else {
+      clearBarcodeSvg(svg);
       tdEan.dataset.code = '';
     }
     tr.appendChild(tdBarcode);
@@ -1512,6 +1545,7 @@ function generateAll() {
     tdDes.className = 'designation-cell';
     tdDes.setAttribute('contenteditable', 'true');
     tdDes.textContent = designation;
+    tdDes.dataset.originalDes = designation || '';
     bindDesignationAutoSave(tdDes, tdEan);
     tr.appendChild(tdDes);
 
