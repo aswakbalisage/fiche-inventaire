@@ -196,7 +196,6 @@
   tbody tr:nth-child(even) { background: #fcfdff; }
   tbody tr:hover { background: #f0f7ff; }
 
-  /* Hauteur fixe pour toutes les cellules afin que le tableau ne bouge pas pendant l'édition */
   tbody td {
     height: var(--row-h);
     max-height: var(--row-h);
@@ -245,7 +244,21 @@
     padding: 4px 6px;
   }
 
-  td.qte-cell { font-size: 15px; font-weight: 600; }
+  /* الأرقام الكبار فـ QTE و N° PALETTE فقط */
+  td.qte-cell {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  td.palette-cell {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  td.qte-ctrl-cell {
+    font-size: 15px;
+    font-weight: 600;
+  }
 
   [contenteditable="true"] {
     cursor: text;
@@ -275,6 +288,10 @@
       color: #000 !important; box-shadow: none !important;
     }
     th { font-size: 11px !important; padding: 5px 2px !important; }
+    td.qte-cell, td.palette-cell {
+      font-size: 19px !important;
+      font-weight: 700 !important;
+    }
     [contenteditable="true"] { outline: none !important; background: transparent !important; box-shadow: none !important; }
   }
 </style>
@@ -1304,7 +1321,6 @@ function centerBarcodeSvg(svg) {
   svg.style.background = 'transparent';
 }
 
-// مهم: نخفيو الباركود بـ visibility: hidden بلا ما نحيدو الأبعاد باش السطر ما يتقلصش
 function clearBarcodeSvg(svg) {
   if (!svg) return;
   svg.classList.add('svg-hidden');
@@ -1488,7 +1504,6 @@ function generateAll() {
   const showText = true;
   const barHeight = parseInt(document.getElementById('barHeight').value, 10) || 42;
 
-  // تثبيت ارتفاع موحد لكل السطور على حساب ارتفاع الباركود
   const rowH = Math.max(68, barHeight + 34);
   document.documentElement.style.setProperty('--row-h', rowH + 'px');
 
@@ -1557,7 +1572,6 @@ function generateAll() {
       tdEan.dataset.code = res.finalCode || displayCode;
       if (res.rendered) successCount++;
     } else {
-      // نرسم placeholder خاوي بنفس الأبعاد باش السطر يبقى موحد
       svg.setAttribute('width', '160');
       svg.setAttribute('height', barHeight + 18);
       svg.setAttribute('viewBox', '0 0 160 ' + (barHeight + 18));
@@ -1579,14 +1593,30 @@ function generateAll() {
 
     // 4. N° CARTON
     const tdCarton = document.createElement('td'); tdCarton.setAttribute('contenteditable', 'true'); tr.appendChild(tdCarton);
-    // 5. N° PALETTE
-    const tdPalette = document.createElement('td'); tdPalette.setAttribute('contenteditable', 'true'); tr.appendChild(tdPalette);
-    // 6. QTE
-    const tdQte = document.createElement('td'); tdQte.className = 'qte-cell'; tdQte.setAttribute('contenteditable', 'true'); tdQte.textContent = qte; tr.appendChild(tdQte);
-    // 7. QTE CONTROLEE
-    const tdQteCtrl = document.createElement('td'); tdQteCtrl.className = 'qte-cell'; tdQteCtrl.setAttribute('contenteditable', 'true'); tdQteCtrl.textContent = qteCtrl; tr.appendChild(tdQteCtrl);
+
+    // 5. N° PALETTE (خط كبير)
+    const tdPalette = document.createElement('td');
+    tdPalette.className = 'palette-cell';
+    tdPalette.setAttribute('contenteditable', 'true');
+    tr.appendChild(tdPalette);
+
+    // 6. QTE (خط كبير)
+    const tdQte = document.createElement('td');
+    tdQte.className = 'qte-cell';
+    tdQte.setAttribute('contenteditable', 'true');
+    tdQte.textContent = qte;
+    tr.appendChild(tdQte);
+
+    // 7. QTE CONTROLEE (عادي)
+    const tdQteCtrl = document.createElement('td');
+    tdQteCtrl.className = 'qte-ctrl-cell';
+    tdQteCtrl.setAttribute('contenteditable', 'true');
+    tdQteCtrl.textContent = qteCtrl;
+    tr.appendChild(tdQteCtrl);
+
     // 8. SCANNING
     const tdScan = document.createElement('td'); tdScan.setAttribute('contenteditable', 'true'); tr.appendChild(tdScan);
+
     // 9. CONTROLE SCANNING
     const tdCtrlScan = document.createElement('td'); tdCtrlScan.setAttribute('contenteditable', 'true'); tr.appendChild(tdCtrlScan);
 
