@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<title>Inventaire</title>
+<title>Fiche d’Inventaire</title>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -12,57 +12,344 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
 <style>
-  @page { size: A4 landscape; margin: 8mm; }
-  * { box-sizing: border-box; font-family: Arial, Tahoma, sans-serif; }
-  body { margin: 0; padding: 15px; background: #f4f6f9; color: #000; }
-  .container { max-width: 1400px; margin: auto; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --emerald: #059669;
+    --emerald-hover: #047857;
+    --slate-btn: #334155;
+    --slate-btn-hover: #1e293b;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --purple: #7c3aed;
+    --purple-hover: #6d28d9;
+    --radius: 12px;
+  }
 
-  .controls { display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 10px; align-items: start; }
-  @media (max-width: 700px) { .controls { grid-template-columns: 1fr; } }
-  label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px; }
-  textarea { width: 100%; height: 85px; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-family: monospace; font-size: 13px; direction: ltr; text-align: left; }
-  input[type="number"], select { width: 100%; padding: 7px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; background: #fff; }
-  .buttons { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
-  button { padding: 8px 14px; border: none; border-radius: 5px; font-size: 13px; cursor: pointer; font-weight: bold; }
-  .btn-primary { background: #1a73e8; color: #fff; }
-  .btn-primary:hover { background: #1557b0; }
-  .btn-print { background: #2e7d32; color: #fff; }
-  .btn-print:hover { background: #1b5e20; }
-  .btn-excel { background: #00796b; color: #fff; }
-  .btn-excel:hover { background: #005b4f; }
-  .btn-clear { background: #e53935; color: #fff; }
-  .btn-base { background: #6a1b9a; color: #fff; }
-  .stats { margin-bottom: 8px; font-size: 13px; color: #555; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  @page { size: A4 landscape; margin: 8mm; }
+
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, Arial, Tahoma, sans-serif; }
+
+  body {
+    margin: 0;
+    padding: 22px 16px 40px;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1460px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header professionnel */
+  .app-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    padding: 18px 22px;
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: #94a3b8;
+  }
+
+  .header-badges {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+  }
 
   .cloud-badge {
-    font-size: 12px; font-weight: bold; padding: 3px 9px; border-radius: 12px;
-    background: #eceff1; color: #37474f; display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #fff8e1;
+    color: #b45309;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
-  .cloud-ok { background: #e8f5e9; color: #1b5e20; }
-  .cloud-wait { background: #fff8e1; color: #e65100; }
-  .cloud-err { background: #ffebee; color: #b71c1c; }
+  .cloud-ok { background: #dcfce7; color: #166534; }
+  .cloud-wait { background: #fef3c7; color: #92400e; }
+  .cloud-err { background: #fee2e2; color: #991b1b; }
 
-  #basePanel { display: none; background: #f9f4fc; border: 1px solid #ce93d8; padding: 12px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; }
-  .panel-title { font-weight: bold; color: #4a148c; margin-bottom: 6px; font-size: 14px; }
+  /* Cartes */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    padding: 18px;
+  }
 
-  #mappingBox { display: none; margin-top: 12px; padding: 12px; background: #fff; border: 2px solid #7b1fa2; border-radius: 6px; }
-  .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 10px 0; }
-  .map-preview { max-height: 160px; overflow: auto; border: 1px solid #ddd; margin-top: 8px; }
+  /* Zone de saisie */
+  .controls {
+    display: grid;
+    grid-template-columns: 2.2fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 768px) {
+    .controls { grid-template-columns: 1fr; }
+  }
+
+  .field label {
+    display: block;
+    font-weight: 700;
+    font-size: 13px;
+    color: #334155;
+    margin-bottom: 7px;
+  }
+
+  textarea {
+    width: 100%;
+    height: 96px;
+    padding: 11px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    direction: ltr;
+    text-align: left;
+    resize: vertical;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    background: var(--surface-soft);
+  }
+
+  textarea:focus, input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    background: #fff;
+  }
+
+  input[type="number"], select {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-size: 13.5px;
+    background: var(--surface-soft);
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  /* Barre d'actions */
+  .toolbar {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  button {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, transform 0.08s, box-shadow 0.15s;
+  }
+  button:active { transform: translateY(1px); }
+
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
+  .btn-primary:hover { background: var(--primary-hover); }
+
+  .btn-excel { background: var(--emerald); color: #fff; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22); }
+  .btn-excel:hover { background: var(--emerald-hover); }
+
+  .btn-print { background: var(--slate-btn); color: #fff; }
+  .btn-print:hover { background: var(--slate-btn-hover); }
+
+  .btn-clear { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
+  .btn-clear:hover { background: #fef2f2; }
+
+  .btn-base { background: var(--purple); color: #fff; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.22); }
+  .btn-base:hover { background: var(--purple-hover); }
+
+  /* Panneau Base produits */
+  #basePanel {
+    display: none;
+    background: #faf5ff;
+    border: 1px solid #e9d5ff;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+  }
+
+  .panel-title {
+    font-weight: 700;
+    color: #581c87;
+    margin-bottom: 5px;
+    font-size: 14px;
+  }
+
+  #mappingBox {
+    display: none;
+    margin-top: 12px;
+    padding: 14px;
+    background: #fff;
+    border: 1.5px solid #a855f7;
+    border-radius: 8px;
+  }
+
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+  }
+
+  .map-preview {
+    max-height: 160px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-top: 8px;
+  }
   .map-preview table { font-size: 11px; }
   .map-preview th { background: #f3e5f5; text-transform: none; font-size: 11px; }
 
-  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+  /* En-tête stats */
+  .stats-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 0 4px;
+  }
+
+  /* Wrapper tableau */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    overflow-x: auto;
+    padding: 12px;
+  }
+
+  /* Tableau écran */
+  table {
+    width: 100%;
+    min-width: 1020px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 12.5px;
+  }
+
   thead { display: table-header-group; }
   tr { page-break-inside: avoid; break-inside: avoid; }
-  th, td { border: 1px solid #000; padding: 4px; text-align: center; vertical-align: middle; word-wrap: break-word; }
-  th { background: #fff; font-weight: bold; font-size: 11px; text-transform: uppercase; padding: 5px 2px; }
-  th.sub-header { font-size: 10px; font-weight: normal; }
-  td.ean-cell { font-size: 11px; direction: ltr; white-space: nowrap; padding: 2px; }
+
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 5px;
+    text-align: center;
+    vertical-align: middle;
+    word-wrap: break-word;
+  }
+
+  th {
+    background: #f8fafc;
+    color: #1e293b;
+    font-weight: 700;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    padding: 8px 4px;
+  }
+
+  th.sub-header {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #475569;
+    text-transform: none;
+  }
+
+  tbody tr:nth-child(even) { background: #fcfdff; }
+  tbody tr:hover { background: #f0f7ff; }
+
+  td.ean-cell {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    direction: ltr;
+    white-space: nowrap;
+    padding: 4px;
+  }
+
   td.barcode-cell {
     text-align: center !important;
     vertical-align: middle !important;
-    padding: 4px 2px !important;
+    padding: 5px 3px !important;
   }
+
   td.barcode-cell svg {
     display: inline-block !important;
     vertical-align: middle !important;
@@ -70,109 +357,187 @@
     height: auto !important;
     margin: 0 auto !important;
   }
-  td.designation-cell { font-size: 12px; font-weight: bold; text-align: center; }
-  td.qte-cell { font-size: 15px; }
-  [contenteditable="true"] { cursor: text; }
-  [contenteditable="true"]:focus { outline: 2px solid #1a73e8; background: #f0f7ff; }
-  .error-msg { color: #c62828; font-size: 10px; }
 
+  td.designation-cell {
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    color: #0f172a;
+  }
+
+  td.qte-cell {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  [contenteditable="true"] {
+    cursor: text;
+    transition: background 0.12s, box-shadow 0.12s;
+  }
+
+  [contenteditable="true"]:focus {
+    outline: none;
+    background: #eff6ff !important;
+    box-shadow: inset 0 0 0 2px #2563eb;
+  }
+
+  .error-msg { color: #dc2626; font-size: 10px; font-weight: 600; }
+
+  /* ====================== IMPRESSION ====================== */
   @media print {
-    body { background: #fff; padding: 0; margin: 0; }
-    .container { box-shadow: none; padding: 0; max-width: 100%; }
+    body {
+      background: #fff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .container {
+      max-width: 100% !important;
+      display: block !important;
+      gap: 0 !important;
+    }
     .no-print { display: none !important; }
-    th, td { border: 1px solid #000 !important; }
-    [contenteditable="true"] { outline: none; background: transparent; }
+    .table-card {
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      overflow: visible !important;
+      background: #fff !important;
+    }
+    table {
+      min-width: 0 !important;
+      width: 100% !important;
+      font-size: 12px !important;
+    }
+    th, td {
+      border: 1px solid #000 !important;
+      background: #fff !important;
+      color: #000 !important;
+      box-shadow: none !important;
+    }
+    th {
+      font-size: 11px !important;
+      padding: 5px 2px !important;
+    }
+    [contenteditable="true"] {
+      outline: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
   }
 </style>
 </head>
 <body>
 
 <div class="container">
-  <div class="controls no-print">
-    <div>
-      <label>Collez les codes EAN (un par ligne, ou avec Tab : EAN / DESIGNATION / QTE / QTE CONTROLEE) :</label>
-      <textarea id="codesInput" placeholder="Exemple :&#10;037000808190&#10;6111242912434&#10;8690506524852"></textarea>
-    </div>
-    <div>
-      <label>Hauteur du code-barres :</label>
-      <input type="number" id="barHeight" value="42" min="20" max="100">
-    </div>
-  </div>
 
-  <div class="buttons no-print">
-    <button class="btn-primary" onclick="generateAll()">Générer le tableau</button>
-    <button class="btn-excel" onclick="exportToExcel()">💾 Enregistrer Excel</button>
-    <button class="btn-print" onclick="window.print()">🖨️ Imprimer</button>
-    <button class="btn-clear" onclick="clearAll()">Tout effacer</button>
-    <button class="btn-base" onclick="toggleBase()">📚 Base produits (Excel / HTML)</button>
-  </div>
-
-  <div id="basePanel" class="no-print">
-    <div class="panel-title">Importer votre liste de produits (Excel .xlsx/.xls ou HTML .html)</div>
-    <div style="color:#555; margin-bottom:8px;">
-      Détection automatique des colonnes (EAN/GENCODE/Code et DESIGNATION/LIBELLE/Nom/Article, FR/EN/AR) sur toutes les feuilles.
-      Gestion intelligente des zéros initiaux (ex: 037000808190 et 37000808190 sont reconnus comme le même produit).
-    </div>
-    <div class="buttons" style="margin-bottom:0;">
-      <button class="btn-primary" onclick="triggerFileUpload()">📂 Importer Excel / HTML</button>
-      <input type="file" id="catalogFile" accept=".xlsx,.xls,.html,.htm,.csv,.txt" style="display:none" onchange="handleCatalogFile(event)">
-      <span id="baseCount" style="font-weight:bold; color:#4a148c; margin-left:8px;"></span>
-    </div>
-
-    <div id="mappingBox">
-      <div style="font-weight:bold; color:#6a1b9a; margin-bottom:6px;">
-        ⚠️ Colonnes non détectées automatiquement. Choisissez-les ci-dessous :
+  <!-- Header -->
+  <header class="app-header no-print">
+    <div class="brand">
+      <div class="brand-icon">📋</div>
+      <div>
+        <h1>Fiche d’Inventaire</h1>
+        <p>Gestion des codes-barres EAN & synchronisation Cloud automatique</p>
       </div>
-      <div class="map-grid">
-        <div>
-          <label>Feuille (Sheet) :</label>
-          <select id="mapSheet" onchange="refreshMappingPreview()"></select>
-        </div>
-        <div>
-          <label>Ligne d'en-tête :</label>
-          <select id="mapHeaderRow" onchange="populateColumnSelectors()"></select>
-        </div>
-        <div>
-          <label>Colonne CODE (EAN / GENCODE) :</label>
-          <select id="mapCodeCol"></select>
-        </div>
-        <div>
-          <label>Colonne DESIGNATION (LIBELLE) :</label>
-          <select id="mapDesCol"></select>
-        </div>
-      </div>
-      <div class="buttons" style="margin-bottom:6px;">
-        <button class="btn-primary" onclick="confirmManualMapping()">✅ Importer avec ces colonnes</button>
-        <button class="btn-clear" onclick="document.getElementById('mappingBox').style.display='none'">Annuler</button>
-      </div>
-      <div class="map-preview" id="mapPreview"></div>
     </div>
-  </div>
+    <div class="header-badges">
+      <span class="pill" id="baseCount">(0 produit(s) en base)</span>
+      <span id="cloudStatus" class="cloud-badge cloud-wait">☁️ Sync auto...</span>
+    </div>
+  </header>
 
-  <div class="stats no-print">
+  <!-- Carte saisie et paramètres -->
+  <section class="card no-print">
+    <div class="controls">
+      <div class="field">
+        <label for="codesInput">Collez les codes EAN (un par ligne, ou depuis Excel : EAN / DESIGNATION / QTE / QTE CONTROLEE) :</label>
+        <textarea id="codesInput" placeholder="Exemple :&#10;037000808190&#10;6111242912434&#10;8700216684774"></textarea>
+      </div>
+      <div class="field">
+        <label for="barHeight">Hauteur du code-barres (px) :</label>
+        <input type="number" id="barHeight" value="42" min="20" max="100">
+      </div>
+    </div>
+
+    <div class="toolbar" style="margin-top: 14px;">
+      <button class="btn-primary" onclick="generateAll()">⚡ Générer le tableau</button>
+      <button class="btn-excel" onclick="exportToExcel()">💾 Enregistrer Excel</button>
+      <button class="btn-print" onclick="window.print()">🖨️ Imprimer</button>
+      <button class="btn-clear" onclick="clearAll()">🗑️ Tout effacer</button>
+      <button class="btn-base" onclick="toggleBase()">📚 Base produits (Excel / HTML)</button>
+    </div>
+
+    <!-- Panneau Base produits -->
+    <div id="basePanel" style="margin-top: 14px;">
+      <div class="panel-title">Importer votre liste de produits (Excel .xlsx/.xls ou HTML .html)</div>
+      <div style="color:#475569; margin-bottom:10px;">
+        Détection automatique des colonnes (EAN/GENCODE/Code et DESIGNATION/LIBELLE/Nom/Article, FR/EN/AR) sur toutes les feuilles.
+        Gestion intelligente des zéros initiaux et liaison automatique des nouveaux codes à une désignation existante.
+      </div>
+      <div class="toolbar" style="margin-bottom:0;">
+        <button class="btn-primary" onclick="triggerFileUpload()">📂 Importer Excel / HTML</button>
+        <input type="file" id="catalogFile" accept=".xlsx,.xls,.html,.htm,.csv,.txt" style="display:none" onchange="handleCatalogFile(event)">
+      </div>
+
+      <div id="mappingBox">
+        <div style="font-weight:700; color:#6b21a8; margin-bottom:6px;">
+          ⚠️ Colonnes non détectées automatiquement. Choisissez-les ci-dessous :
+        </div>
+        <div class="map-grid">
+          <div>
+            <label>Feuille (Sheet) :</label>
+            <select id="mapSheet" onchange="refreshMappingPreview()"></select>
+          </div>
+          <div>
+            <label>Ligne d'en-tête :</label>
+            <select id="mapHeaderRow" onchange="populateColumnSelectors()"></select>
+          </div>
+          <div>
+            <label>Colonne CODE (EAN / GENCODE) :</label>
+            <select id="mapCodeCol"></select>
+          </div>
+          <div>
+            <label>Colonne DESIGNATION (LIBELLE) :</label>
+            <select id="mapDesCol"></select>
+          </div>
+        </div>
+        <div class="toolbar" style="margin-bottom:8px;">
+          <button class="btn-primary" onclick="confirmManualMapping()">✅ Importer avec ces colonnes</button>
+          <button class="btn-clear" onclick="document.getElementById('mappingBox').style.display='none'">Annuler</button>
+        </div>
+        <div class="map-preview" id="mapPreview"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Barre d'info -->
+  <div class="stats-bar no-print">
     <span id="stats"></span>
-    <span id="cloudStatus" class="cloud-badge cloud-wait">☁️ Sync auto...</span>
   </div>
 
-  <table id="inventoryTable">
-    <thead>
-      <tr>
-        <th rowspan="2" style="width: 12%;">EAN</th>
-        <th rowspan="2" style="width: 18%;">BALISAGE</th>
-        <th rowspan="2" style="width: 25.5%;">DESIGNATION</th>
-        <th colspan="2" style="width: 11.5%;">RANGEMENT DES ARTICLES</th>
-        <th rowspan="2" style="width: 5.5%;">QTE</th>
-        <th rowspan="2" style="width: 7.5%;">QTE CONTROLEE</th>
-        <th rowspan="2" style="width: 10%;">SCANNING</th>
-        <th rowspan="2" style="width: 10%;">CONTROLE SCANNING</th>
-      </tr>
-      <tr>
-        <th class="sub-header" style="width: 5.75%;">N° CARTON</th>
-        <th class="sub-header" style="width: 5.75%;">N° PALETTE</th>
-      </tr>
-    </thead>
-    <tbody id="tableBody"></tbody>
-  </table>
+  <!-- Tableau -->
+  <div class="table-card">
+    <table id="inventoryTable">
+      <thead>
+        <tr>
+          <th rowspan="2" style="width: 12%;">EAN</th>
+          <th rowspan="2" style="width: 18%;">BALISAGE</th>
+          <th rowspan="2" style="width: 25.5%;">DESIGNATION</th>
+          <th colspan="2" style="width: 11.5%;">RANGEMENT DES ARTICLES</th>
+          <th rowspan="2" style="width: 5.5%;">QTE</th>
+          <th rowspan="2" style="width: 7.5%;">QTE CONTROLEE</th>
+          <th rowspan="2" style="width: 10%;">SCANNING</th>
+          <th rowspan="2" style="width: 10%;">CONTROLE SCANNING</th>
+        </tr>
+        <tr>
+          <th class="sub-header" style="width: 5.75%;">N° CARTON</th>
+          <th class="sub-header" style="width: 5.75%;">N° PALETTE</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
 </div>
 
 <script>
@@ -199,8 +564,8 @@ try {
 
 const auth = firebase.auth();
 
-let catalog = {};     // { code: designation }
-let codeMeta = {};    // { code: addedAt timestamp }
+let catalog = {};
+let codeMeta = {};
 let variantMap = new Map();
 let authReady = false;
 let isCloudReady = false;
@@ -231,10 +596,9 @@ function setCloudBadge(msg, cls) {
 }
 function updateCountUI() {
   const cnt = document.getElementById('baseCount');
-  if (cnt) cnt.textContent = `(${Object.keys(catalog).length} produit(s) en base)`;
+  if (cnt) cnt.textContent = `${Object.keys(catalog).length} produit(s) en base`;
 }
 
-// EAN checks
 function calcEan13Check(d12) {
   let s = 0;
   for (let i = 0; i < 12; i++) s += parseInt(d12[i], 10) * (i % 2 === 0 ? 1 : 3);
@@ -252,27 +616,17 @@ function isValidEan8(c) {
   return /^\d{8}$/.test(c) && calcEan8Check(c.slice(0,7)) === parseInt(c[7],10);
 }
 
-// إصلاح الكود للعرض (يرجع الصفر الضايع فـ EAN)
 function repairCodeForDisplay(raw) {
   let c = cleanCode(raw);
   if (!/^\d+$/.test(c)) return c;
-
-  // 11 رقم وابدا بغير 0 -> غالباً ناقصو الصفر من 12 رقم
-  if (c.length === 11 && !c.startsWith('0')) {
-    return '0' + c;
-  }
-  // 12 رقم وإلا زدنا ليه 0 فالبداية ولقيناه EAN-13 صحيح (13 رقم كامل)
-  if (c.length === 12 && isValidEan13('0' + c)) {
-    return '0' + c;
-  }
+  if (c.length === 11 && !c.startsWith('0')) return '0' + c;
+  if (c.length === 12 && isValidEan13('0' + c)) return '0' + c;
   return c;
 }
 
-// الهوية القياسية للكود (EAN-13 كامل أو EAN-8 أو نص)
 function getCanonicalEan(raw) {
   const c = repairCodeForDisplay(raw);
   if (!/^\d+$/.test(c)) return 'TEXT:' + c;
-
   if (c.length === 11 && !c.startsWith('0')) {
     const d = '0' + c;
     return d + calcEan13Check(d);
@@ -290,7 +644,6 @@ function getCanonicalEan(raw) {
   return 'TEXT:' + c;
 }
 
-// جميع الصيغ الممكنة للكود (باش يتعرف على 0 الزايد/الناقص)
 function getCodeVariants(raw) {
   const c = cleanCode(raw);
   const vars = new Set();
@@ -336,7 +689,6 @@ function rebuildLookupMap() {
         variantMap.set(v, code);
       } else {
         const prev = variantMap.get(v);
-        // نفضل الكود اللي فيه الصفر فالبداية إلا كان متوفر
         if (prev && code.startsWith('0') && !prev.startsWith('0')) {
           variantMap.set(v, code);
         }
@@ -371,7 +723,6 @@ function loadLocal() {
   updateCountUI();
 }
 
-// رجوع جميع الأكواد المرتبطة بنفس DESIGNATION مرتبة من الأقدم إلى الأحدث
 function getLinkedCodes(designation) {
   const target = normText(designation);
   if (!target) return [];
@@ -389,9 +740,7 @@ function initFirestoreSync() {
   setCloudBadge('☁️ Connexion Firestore...', 'cloud-wait');
 
   const authTimeout = setTimeout(() => {
-    if (!authReady) {
-      setCloudBadge('☁️ Auth timeout - Mode local', 'cloud-err');
-    }
+    if (!authReady) setCloudBadge('☁️ Auth timeout - Mode local', 'cloud-err');
   }, 12000);
 
   auth.signInAnonymously().then(() => {
@@ -437,7 +786,6 @@ function startFirestoreSync() {
 
     if (cloudAddedLocal > 0) saveLocalOnly();
 
-    // إلا كانو عندنا محليا كودات ناقصة فـ السيرفر، نصيفطوهم
     const missingOnServer = [];
     Object.entries(catalog).forEach(([code, name]) => {
       const c = cleanCode(code);
@@ -668,7 +1016,6 @@ function importFromParsed(sheetName, headerIdx, colCode, colDes, rows) {
       normToCanon[k] = canonDes;
     }
 
-    // التعرف على الكود حتى إلا كان ناقص منو الصفر
     const existing = findCatalogCode(code);
     if (existing) {
       if (!catalog[existing]) {
@@ -973,7 +1320,7 @@ function renderBarcodeToSvg(svg, rawCode, barHeight, showText) {
       const errText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       errText.setAttribute('x', '2');
       errText.setAttribute('y', '15');
-      errText.setAttribute('fill', '#c62828');
+      errText.setAttribute('fill', '#dc2626');
       errText.setAttribute('font-size', '11');
       errText.textContent = 'Code invalide';
       svg.appendChild(errText);
@@ -1062,19 +1409,16 @@ function generateAll() {
     const qteCtrl = (cols[3] || '').trim();
     if (!inputCode) return;
 
-    // نلقاو الكود فـ القاعدة حتى إلا كان ناقص منو الصفر
     const matchedKey = findCatalogCode(inputCode);
     let designation = inputDes || (matchedKey ? catalog[matchedKey] : '') || '';
 
     let displayCode = inputCode;
 
-    // إلا كان DESIGNATION معروف، نشوفو واش كاين كود جديد مرتبط بنفس الاسم
     if (designation) {
       const linked = getLinkedCodes(designation);
       if (linked.length > 0) {
         const newest = linked[linked.length - 1];
         const newestRepaired = repairCodeForDisplay(newest);
-        // إلا كان الكود الجديد مختلف فعلاً فـ EAN (ماشي غير صفر ضايع)
         if (getCanonicalEan(newestRepaired) !== getCanonicalEan(inputCode)) {
           displayCode = newestRepaired;
         } else {
@@ -1133,7 +1477,7 @@ function generateAll() {
     tbody.appendChild(tr);
   });
 
-  document.getElementById('stats').textContent = `Total : ${successCount} ligne(s)`;
+  document.getElementById('stats').textContent = `Total généré : ${successCount} ligne(s)`;
 }
 
 /* =========================================================
