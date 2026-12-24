@@ -91,7 +91,7 @@
   <div class="controls no-print">
     <div>
       <label>Collez les codes EAN (un par ligne, ou avec Tab : EAN / DESIGNATION / QTE / QTE CONTROLEE) :</label>
-      <textarea id="codesInput" placeholder="Exemple :&#10;6111242913882&#10;6111242912434&#10;8690506524852"></textarea>
+      <textarea id="codesInput" placeholder="Exemple :&#10;037000808190&#10;6111242912434&#10;8690506524852"></textarea>
     </div>
     <div>
       <label>Hauteur du code-barres :</label>
@@ -111,7 +111,7 @@
     <div class="panel-title">Importer votre liste de produits (Excel .xlsx/.xls ou HTML .html)</div>
     <div style="color:#555; margin-bottom:8px;">
       Détection automatique des colonnes (EAN/GENCODE/Code et DESIGNATION/LIBELLE/Nom/Article, FR/EN/AR) sur toutes les feuilles.
-      Si le DESIGNATION existe déjà, le nouveau code est associé à cette désignation sans doublon.
+      Gestion intelligente des zéros initiaux (ex: 037000808190 et 37000808190 sont reconnus comme le même produit).
     </div>
     <div class="buttons" style="margin-bottom:0;">
       <button class="btn-primary" onclick="triggerFileUpload()">📂 Importer Excel / HTML</button>
@@ -201,12 +201,13 @@ const auth = firebase.auth();
 
 let catalog = {};     // { code: designation }
 let codeMeta = {};    // { code: addedAt timestamp }
+let variantMap = new Map();
 let authReady = false;
 let isCloudReady = false;
 let parsedWorkbook = [];
 
 /* =========================================================
-   2. BASE LOCALE + FIRESTORE
+   2. BASE LOCALE + FIRESTORE + GESTION ZÉROS INITIAUX
    ========================================================= */
 function normHeader(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0600-\u06FF]/g, '');
@@ -232,14 +233,141 @@ function updateCountUI() {
   const cnt = document.getElementById('baseCount');
   if (cnt) cnt.textContent = `(${Object.keys(catalog).length} produit(s) en base)`;
 }
+
+// EAN checks
+function calcEan13Check(d12) {
+  let s = 0;
+  for (let i = 0; i < 12; i++) s += parseInt(d12[i], 10) * (i % 2 === 0 ? 1 : 3);
+  return (10 - (s % 10)) % 10;
+}
+function isValidEan13(c) {
+  return /^\d{13}$/.test(c) && calcEan13Check(c.slice(0,12)) === parseInt(c[12],10);
+}
+function calcEan8Check(d7) {
+  let s = 0;
+  for (let i = 0; i < 7; i++) s += parseInt(d7[i], 10) * (i % 2 === 0 ? 3 : 1);
+  return (10 - (s % 10)) % 10;
+}
+function isValidEan8(c) {
+  return /^\d{8}$/.test(c) && calcEan8Check(c.slice(0,7)) === parseInt(c[7],10);
+}
+
+// إصلاح الكود للعرض (يرجع الصفر الضايع فـ EAN)
+function repairCodeForDisplay(raw) {
+  let c = cleanCode(raw);
+  if (!/^\d+$/.test(c)) return c;
+
+  // 11 رقم وابدا بغير 0 -> غالباً ناقصو الصفر من 12 رقم
+  if (c.length === 11 && !c.startsWith('0')) {
+    return '0' + c;
+  }
+  // 12 رقم وإلا زدنا ليه 0 فالبداية ولقيناه EAN-13 صحيح (13 رقم كامل)
+  if (c.length === 12 && isValidEan13('0' + c)) {
+    return '0' + c;
+  }
+  return c;
+}
+
+// الهوية القياسية للكود (EAN-13 كامل أو EAN-8 أو نص)
+function getCanonicalEan(raw) {
+  const c = repairCodeForDisplay(raw);
+  if (!/^\d+$/.test(c)) return 'TEXT:' + c;
+
+  if (c.length === 11 && !c.startsWith('0')) {
+    const d = '0' + c;
+    return d + calcEan13Check(d);
+  }
+  if (c.length === 12) {
+    if (isValidEan13('0' + c)) return '0' + c;
+    return c + calcEan13Check(c);
+  }
+  if (c.length === 13) {
+    if (isValidEan13(c)) return c;
+    return c.slice(0, 12) + calcEan13Check(c.slice(0, 12));
+  }
+  if (c.length === 8 && isValidEan8(c)) return 'EAN8:' + c;
+  if (c.length === 7) return 'EAN8:' + c + calcEan8Check(c);
+  return 'TEXT:' + c;
+}
+
+// جميع الصيغ الممكنة للكود (باش يتعرف على 0 الزايد/الناقص)
+function getCodeVariants(raw) {
+  const c = cleanCode(raw);
+  const vars = new Set();
+  if (!c) return [];
+  vars.add(c);
+  const noZero = c.replace(/^0+/, '');
+  if (noZero) vars.add(noZero);
+
+  if (/^\d+$/.test(c)) {
+    if (c.length === 11 && !c.startsWith('0')) {
+      const d = '0' + c;
+      vars.add(d);
+      const e = d + calcEan13Check(d);
+      vars.add(e);
+      vars.add(e.replace(/^0+/, ''));
+    } else if (c.length === 12) {
+      if (isValidEan13('0' + c)) {
+        vars.add('0' + c);
+      } else {
+        const e = c + calcEan13Check(c);
+        vars.add(e);
+        vars.add(e.replace(/^0+/, ''));
+      }
+    } else if (c.length === 13) {
+      if (c.startsWith('0')) vars.add(c.slice(1));
+    }
+  }
+
+  const canon = getCanonicalEan(c);
+  if (canon) {
+    vars.add(canon);
+    vars.add(canon.replace(/^0+/, ''));
+  }
+  return Array.from(vars);
+}
+
+function rebuildLookupMap() {
+  variantMap = new Map();
+  Object.keys(catalog).forEach(code => {
+    const vars = getCodeVariants(code);
+    vars.forEach(v => {
+      if (!variantMap.has(v)) {
+        variantMap.set(v, code);
+      } else {
+        const prev = variantMap.get(v);
+        // نفضل الكود اللي فيه الصفر فالبداية إلا كان متوفر
+        if (prev && code.startsWith('0') && !prev.startsWith('0')) {
+          variantMap.set(v, code);
+        }
+      }
+    });
+  });
+}
+
+function findCatalogCode(rawCode) {
+  const c = cleanCode(rawCode);
+  if (!c) return '';
+  if (c in catalog) return c;
+  if (variantMap.has(c)) return variantMap.get(c);
+  const vars = getCodeVariants(c);
+  for (const v of vars) {
+    if (v in catalog) return v;
+    if (variantMap.has(v)) return variantMap.get(v);
+  }
+  return '';
+}
+
 function saveLocalOnly() {
   localStorage.setItem('inventaire_catalog_v4', JSON.stringify(catalog));
   localStorage.setItem('inventaire_meta_v5', JSON.stringify(codeMeta));
+  rebuildLookupMap();
   updateCountUI();
 }
 function loadLocal() {
   try { catalog = JSON.parse(localStorage.getItem('inventaire_catalog_v4') || '{}'); } catch(e) { catalog = {}; }
   try { codeMeta = JSON.parse(localStorage.getItem('inventaire_meta_v5') || '{}'); } catch(e) { codeMeta = {}; }
+  rebuildLookupMap();
   updateCountUI();
 }
 
@@ -293,8 +421,12 @@ function startFirestoreSync() {
       const addedAt = (typeof data.addedAt === 'number' && data.addedAt > 0) ? data.addedAt : 1;
       if (code && name) {
         cloudCodes.add(code);
-        if (!catalog[code]) {
+        const existing = findCatalogCode(code);
+        if (!existing) {
           catalog[code] = name;
+          cloudAddedLocal++;
+        } else if (!catalog[existing]) {
+          catalog[existing] = name;
           cloudAddedLocal++;
         }
         if (!codeMeta[code] || addedAt > codeMeta[code]) {
@@ -303,6 +435,9 @@ function startFirestoreSync() {
       }
     });
 
+    if (cloudAddedLocal > 0) saveLocalOnly();
+
+    // إلا كانو عندنا محليا كودات ناقصة فـ السيرفر، نصيفطوهم
     const missingOnServer = [];
     Object.entries(catalog).forEach(([code, name]) => {
       const c = cleanCode(code);
@@ -312,8 +447,6 @@ function startFirestoreSync() {
       }
     });
 
-    if (cloudAddedLocal > 0) saveLocalOnly();
-
     if (missingOnServer.length > 0) {
       pushListToFirestore(missingOnServer).then(() => {
         setCloudBadge(`☁️ Sync Firestore OK (${Object.keys(catalog).length})`, 'cloud-ok');
@@ -322,6 +455,7 @@ function startFirestoreSync() {
       setCloudBadge(`☁️ Sync Firestore OK (${Object.keys(catalog).length})`, 'cloud-ok');
     }
 
+    rebuildLookupMap();
     listenRealtimeChanges();
 
   }).catch(err => {
@@ -334,7 +468,8 @@ function startFirestoreSync() {
         const name = String(data.name || '').trim();
         const addedAt = (typeof data.addedAt === 'number' && data.addedAt > 0) ? data.addedAt : 1;
         if (code && name) {
-          if (!catalog[code]) {
+          const existing = findCatalogCode(code);
+          if (!existing) {
             catalog[code] = name;
             added++;
           }
@@ -344,6 +479,7 @@ function startFirestoreSync() {
         }
       });
       if (added > 0) saveLocalOnly();
+      else rebuildLookupMap();
       setCloudBadge(`☁️ Mode cache (${Object.keys(catalog).length})`, 'cloud-err');
     }).catch(() => {
       setCloudBadge('☁️ Hors ligne - Mode local', 'cloud-err');
@@ -353,23 +489,27 @@ function startFirestoreSync() {
 
 function listenRealtimeChanges() {
   db.collection('catalog').onSnapshot(snapshot => {
-    let added = 0;
+    let changed = 0;
     snapshot.forEach(doc => {
       const data = doc.data() || {};
       const code = cleanCode(data.code || doc.id);
       const name = String(data.name || '').trim();
       const addedAt = (typeof data.addedAt === 'number' && data.addedAt > 0) ? data.addedAt : 1;
       if (code && name) {
-        if (!catalog[code]) {
+        const existing = findCatalogCode(code);
+        if (!existing) {
           catalog[code] = name;
-          added++;
+          changed++;
+        } else if (!catalog[existing]) {
+          catalog[existing] = name;
+          changed++;
         }
         if (!codeMeta[code] || addedAt > codeMeta[code]) {
           codeMeta[code] = addedAt;
         }
       }
     });
-    if (added > 0) {
+    if (changed > 0) {
       saveLocalOnly();
       setCloudBadge(`☁️ Sync Firestore OK (${Object.keys(catalog).length})`, 'cloud-ok');
     }
@@ -379,7 +519,6 @@ function listenRealtimeChanges() {
 }
 
 function pushListToFirestore(entries) {
-  // entries: [[code, name, addedAt], ...]
   if (!authReady || !entries.length) return Promise.resolve();
   const chunks = [];
   for (let i = 0; i < entries.length; i += 400) {
@@ -501,7 +640,6 @@ function autoDetectColumns(rows) {
 }
 
 function importFromParsed(sheetName, headerIdx, colCode, colDes, rows) {
-  // خريطة DESIGNATION الموجودة باش نربطو الأكواد الجداد بنفس الاسم القديم بالضبط
   const normToCanon = {};
   Object.values(catalog).forEach(des => {
     const k = normText(des);
@@ -518,7 +656,7 @@ function importFromParsed(sheetName, headerIdx, colCode, colDes, rows) {
   for (let i = start; i < rows.length; i++) {
     const r = rows[i];
     if (!r || !r.length) continue;
-    const code = cleanCode(r[colCode]);
+    let code = cleanCode(r[colCode]);
     const rawDes = String(r[colDes] || '').trim();
     if (!code || !rawDes) continue;
 
@@ -530,7 +668,17 @@ function importFromParsed(sheetName, headerIdx, colCode, colDes, rows) {
       normToCanon[k] = canonDes;
     }
 
-    if (!catalog[code]) {
+    // التعرف على الكود حتى إلا كان ناقص منو الصفر
+    const existing = findCatalogCode(code);
+    if (existing) {
+      if (!catalog[existing]) {
+        const ts = baseTs + rowIndex;
+        catalog[existing] = canonDes;
+        if (!codeMeta[existing]) codeMeta[existing] = ts;
+        newlyAdded.push([existing, canonDes, codeMeta[existing]]);
+        added++;
+      }
+    } else {
       const ts = baseTs + rowIndex;
       catalog[code] = canonDes;
       codeMeta[code] = ts;
@@ -765,23 +913,6 @@ function confirmManualMapping() {
 /* =========================================================
    5. TABLEAU & BARCODES
    ========================================================= */
-function calcEan13Check(d12) {
-  let s = 0;
-  for (let i = 0; i < 12; i++) s += parseInt(d12[i], 10) * (i % 2 === 0 ? 1 : 3);
-  return (10 - (s % 10)) % 10;
-}
-function isValidEan13(c) {
-  return /^\d{13}$/.test(c) && calcEan13Check(c.slice(0,12)) === parseInt(c[12],10);
-}
-function calcEan8Check(d7) {
-  let s = 0;
-  for (let i = 0; i < 7; i++) s += parseInt(d7[i], 10) * (i % 2 === 0 ? 3 : 1);
-  return (10 - (s % 10)) % 10;
-}
-function isValidEan8(c) {
-  return /^\d{8}$/.test(c) && calcEan8Check(c.slice(0,7)) === parseInt(c[7],10);
-}
-
 function centerBarcodeSvg(svg) {
   const w = svg.getAttribute('width') || (svg.width && svg.width.baseVal ? svg.width.baseVal.value : 0);
   const h = svg.getAttribute('height') || (svg.height && svg.height.baseVal ? svg.height.baseVal.value : 0);
@@ -798,7 +929,7 @@ function centerBarcodeSvg(svg) {
 
 function renderBarcodeToSvg(svg, rawCode, barHeight, showText) {
   while (svg.firstChild) svg.removeChild(svg.firstChild);
-  const codeStr = cleanCode(rawCode);
+  const codeStr = repairCodeForDisplay(rawCode);
   if (!codeStr) {
     return { rendered: false, finalCode: '' };
   }
@@ -862,10 +993,11 @@ function bindDesignationAutoSave(tdDes, tdEan) {
     const val = tdDes.textContent.trim();
     const ean = cleanCode(tdEan.dataset.ean || tdEan.textContent);
     if (ean && val && val !== '...') {
-      if (!catalog[ean] || catalog[ean] !== val) {
-        catalog[ean] = val;
+      const key = findCatalogCode(ean) || ean;
+      if (!catalog[key] || catalog[key] !== val) {
+        catalog[key] = val;
         saveLocalOnly();
-        pushItemToFirestore(ean, val, codeMeta[ean] || Date.now());
+        pushItemToFirestore(key, val, codeMeta[key] || Date.now());
         if (authReady) setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
       }
     }
@@ -882,7 +1014,8 @@ function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
 
   tdEan.addEventListener('blur', () => {
     const oldEan = cleanCode(tdEan.dataset.ean || '');
-    const newEan = cleanCode(tdEan.textContent);
+    let newEan = cleanCode(tdEan.textContent);
+    newEan = repairCodeForDisplay(newEan);
     tdEan.textContent = newEan;
     tdEan.dataset.ean = newEan;
 
@@ -894,12 +1027,12 @@ function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
 
     if (newEan !== oldEan && newEan) {
       const curDes = tdDes.textContent.trim();
-      if ((!curDes || curDes === '...') && catalog[newEan]) {
-        tdDes.textContent = catalog[newEan];
+      const matched = findCatalogCode(newEan);
+      if ((!curDes || curDes === '...') && matched && catalog[matched]) {
+        tdDes.textContent = catalog[matched];
       } else if (curDes && curDes !== '...') {
         if (!catalog[newEan] || catalog[newEan] !== curDes) {
           catalog[newEan] = curDes;
-          // بما أن الكود تعدل يدوياً، كيتعتابر هو الكود الجديد
           codeMeta[newEan] = Date.now();
           saveLocalOnly();
           pushItemToFirestore(newEan, curDes, codeMeta[newEan]);
@@ -922,27 +1055,37 @@ function generateAll() {
 
   lines.forEach(line => {
     const cols = line.split('\t');
-    const inputCode = cleanCode(cols[0]);
+    let inputCode = cleanCode(cols[0]);
+    inputCode = repairCodeForDisplay(inputCode);
     let inputDes = (cols[1] || '').trim();
     const qte = (cols[2] || '').trim();
     const qteCtrl = (cols[3] || '').trim();
     if (!inputCode) return;
 
-    // نحددو DESIGNATION الحقيقي من القاعدة أو من الإدخال
-    let designation = catalog[inputCode] || inputDes;
+    // نلقاو الكود فـ القاعدة حتى إلا كان ناقص منو الصفر
+    const matchedKey = findCatalogCode(inputCode);
+    let designation = inputDes || (matchedKey ? catalog[matchedKey] : '') || '';
 
-    // إلا كانت DESIGNATION عندها أكثر من كود، ناخدو آخر كود (الجديد) أوتوماتيك
     let displayCode = inputCode;
+
+    // إلا كان DESIGNATION معروف، نشوفو واش كاين كود جديد مرتبط بنفس الاسم
     if (designation) {
       const linked = getLinkedCodes(designation);
       if (linked.length > 0) {
-        displayCode = linked[linked.length - 1]; // الأحدث (الكود الجديد)
+        const newest = linked[linked.length - 1];
+        const newestRepaired = repairCodeForDisplay(newest);
+        // إلا كان الكود الجديد مختلف فعلاً فـ EAN (ماشي غير صفر ضايع)
+        if (getCanonicalEan(newestRepaired) !== getCanonicalEan(inputCode)) {
+          displayCode = newestRepaired;
+        } else {
+          displayCode = inputCode;
+        }
       }
     }
 
     const tr = document.createElement('tr');
 
-    // 1. EAN modifiable (كيعرض الكود الجديد إلا كان كاين)
+    // 1. EAN modifiable
     const tdEan = document.createElement('td');
     tdEan.className = 'ean-cell';
     tdEan.setAttribute('contenteditable', 'true');
@@ -954,7 +1097,7 @@ function generateAll() {
     }
     tr.appendChild(tdEan);
 
-    // 2. BALISAGE (باركود الكود الجديد)
+    // 2. BALISAGE
     const tdBarcode = document.createElement('td');
     tdBarcode.className = 'barcode-cell';
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
