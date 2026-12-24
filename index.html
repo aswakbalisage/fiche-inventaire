@@ -7,6 +7,8 @@
 <title>Fiche d’Inventaire</title>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -53,7 +55,6 @@
     gap: 16px;
   }
 
-  /* Header professionnel */
   .app-header {
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
     color: #fff;
@@ -67,363 +68,171 @@
     gap: 12px;
   }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+  .brand { display: flex; align-items: center; gap: 12px; }
 
   .brand-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
+    width: 40px; height: 40px; border-radius: 10px;
     background: rgba(255, 255, 255, 0.12);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
   }
 
-  .brand h1 {
-    margin: 0;
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-  }
+  .brand h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand p { margin: 2px 0 0; font-size: 12.5px; color: #94a3b8; }
 
-  .brand p {
-    margin: 2px 0 0;
-    font-size: 12.5px;
-    color: #94a3b8;
-  }
-
-  .header-badges {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
+  .header-badges { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
   .pill {
-    font-size: 12px;
-    font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(255, 255, 255, 0.1);
-    color: #e2e8f0;
+    font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255, 255, 255, 0.1); color: #e2e8f0;
   }
 
   .cloud-badge {
-    font-size: 12px;
-    font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: #fff8e1;
-    color: #b45309;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+    background: #fff8e1; color: #b45309; display: inline-flex; align-items: center; gap: 6px;
   }
   .cloud-ok { background: #dcfce7; color: #166534; }
   .cloud-wait { background: #fef3c7; color: #92400e; }
   .cloud-err { background: #fee2e2; color: #991b1b; }
 
-  /* Cartes */
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     padding: 18px;
   }
 
-  /* Zone de saisie */
-  .controls {
-    display: grid;
-    grid-template-columns: 2.2fr 1fr;
-    gap: 16px;
-    align-items: start;
-  }
-  @media (max-width: 768px) {
-    .controls { grid-template-columns: 1fr; }
-  }
+  .controls { display: grid; grid-template-columns: 2.2fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 768px) { .controls { grid-template-columns: 1fr; } }
 
-  .field label {
-    display: block;
-    font-weight: 700;
-    font-size: 13px;
-    color: #334155;
-    margin-bottom: 7px;
-  }
+  .field label { display: block; font-weight: 700; font-size: 13px; color: #334155; margin-bottom: 7px; }
 
   textarea {
-    width: 100%;
-    height: 96px;
-    padding: 11px 12px;
-    border: 1px solid var(--border-strong);
-    border-radius: 8px;
+    width: 100%; height: 96px; padding: 11px 12px;
+    border: 1px solid var(--border-strong); border-radius: 8px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 13px;
-    line-height: 1.5;
-    direction: ltr;
-    text-align: left;
-    resize: vertical;
-    transition: border-color 0.15s, box-shadow 0.15s;
-    background: var(--surface-soft);
+    font-size: 13px; line-height: 1.5; direction: ltr; text-align: left; resize: vertical;
+    transition: border-color 0.15s, box-shadow 0.15s; background: var(--surface-soft);
   }
 
   textarea:focus, input:focus, select:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-    background: #fff;
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); background: #fff;
   }
 
   input[type="number"], select {
-    width: 100%;
-    padding: 9px 11px;
-    border: 1px solid var(--border-strong);
-    border-radius: 8px;
-    font-size: 13.5px;
-    background: var(--surface-soft);
-    color: var(--text);
-    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%; padding: 9px 11px; border: 1px solid var(--border-strong);
+    border-radius: 8px; font-size: 13.5px; background: var(--surface-soft);
+    color: var(--text); transition: border-color 0.15s, box-shadow 0.15s;
   }
 
-  /* Barre d'actions */
-  .toolbar {
-    display: flex;
-    gap: 9px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
+  .toolbar { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
 
   button {
-    padding: 9px 15px;
-    border: none;
-    border-radius: 8px;
-    font-size: 13.5px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    padding: 9px 15px; border: none; border-radius: 8px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     transition: background 0.15s, transform 0.08s, box-shadow 0.15s;
   }
   button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.6; cursor: wait; }
 
   .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
   .btn-primary:hover { background: var(--primary-hover); }
-
   .btn-excel { background: var(--emerald); color: #fff; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22); }
   .btn-excel:hover { background: var(--emerald-hover); }
-
   .btn-print { background: var(--slate-btn); color: #fff; }
   .btn-print:hover { background: var(--slate-btn-hover); }
-
   .btn-clear { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
   .btn-clear:hover { background: #fef2f2; }
-
   .btn-base { background: var(--purple); color: #fff; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.22); }
   .btn-base:hover { background: var(--purple-hover); }
 
-  /* Panneau Base produits */
   #basePanel {
-    display: none;
-    background: #faf5ff;
-    border: 1px solid #e9d5ff;
-    border-radius: 10px;
-    padding: 14px 16px;
-    font-size: 13px;
+    display: none; background: #faf5ff; border: 1px solid #e9d5ff;
+    border-radius: 10px; padding: 14px 16px; font-size: 13px;
   }
 
-  .panel-title {
-    font-weight: 700;
-    color: #581c87;
-    margin-bottom: 5px;
-    font-size: 14px;
-  }
+  .panel-title { font-weight: 700; color: #581c87; margin-bottom: 5px; font-size: 14px; }
 
   #mappingBox {
-    display: none;
-    margin-top: 12px;
-    padding: 14px;
-    background: #fff;
-    border: 1.5px solid #a855f7;
-    border-radius: 8px;
+    display: none; margin-top: 12px; padding: 14px; background: #fff;
+    border: 1.5px solid #a855f7; border-radius: 8px;
   }
 
-  .map-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 10px;
-    margin: 10px 0;
-  }
+  .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 10px 0; }
 
-  .map-preview {
-    max-height: 160px;
-    overflow: auto;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    margin-top: 8px;
-  }
+  .map-preview { max-height: 160px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; margin-top: 8px; }
   .map-preview table { font-size: 11px; }
   .map-preview th { background: #f3e5f5; text-transform: none; font-size: 11px; }
 
-  /* En-tête stats */
   .stats-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    font-size: 13px;
-    color: var(--text-muted);
-    padding: 0 4px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--text-muted); padding: 0 4px;
   }
 
-  /* Wrapper tableau */
   .table-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    overflow-x: auto;
-    padding: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    overflow-x: auto; padding: 12px;
   }
 
-  /* Tableau écran */
-  table {
-    width: 100%;
-    min-width: 1020px;
-    border-collapse: collapse;
-    table-layout: fixed;
-    font-size: 12.5px;
-  }
-
+  table { width: 100%; min-width: 1020px; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
   thead { display: table-header-group; }
   tr { page-break-inside: avoid; break-inside: avoid; }
 
   th, td {
-    border: 1px solid #cbd5e1;
-    padding: 7px 5px;
-    text-align: center;
-    vertical-align: middle;
-    word-wrap: break-word;
+    border: 1px solid #cbd5e1; padding: 7px 5px;
+    text-align: center; vertical-align: middle; word-wrap: break-word;
   }
 
   th {
-    background: #f8fafc;
-    color: #1e293b;
-    font-weight: 700;
-    font-size: 11.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    padding: 8px 4px;
+    background: #f8fafc; color: #1e293b; font-weight: 700; font-size: 11.5px;
+    text-transform: uppercase; letter-spacing: 0.3px; padding: 8px 4px;
   }
 
-  th.sub-header {
-    font-size: 10.5px;
-    font-weight: 600;
-    color: #475569;
-    text-transform: none;
-  }
+  th.sub-header { font-size: 10.5px; font-weight: 600; color: #475569; text-transform: none; }
 
   tbody tr:nth-child(even) { background: #fcfdff; }
   tbody tr:hover { background: #f0f7ff; }
 
   td.ean-cell {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11.5px;
-    font-weight: 600;
-    direction: ltr;
-    white-space: nowrap;
-    padding: 4px;
+    font-size: 11.5px; font-weight: 600; direction: ltr; white-space: nowrap; padding: 4px;
   }
 
   td.barcode-cell {
-    text-align: center !important;
-    vertical-align: middle !important;
-    padding: 5px 3px !important;
+    text-align: center !important; vertical-align: middle !important; padding: 5px 3px !important;
   }
 
   td.barcode-cell svg {
-    display: inline-block !important;
-    vertical-align: middle !important;
-    max-width: 100% !important;
-    height: auto !important;
-    margin: 0 auto !important;
+    display: inline-block !important; vertical-align: middle !important;
+    max-width: 100% !important; height: auto !important; margin: 0 auto !important;
   }
 
-  td.designation-cell {
-    font-size: 12px;
-    font-weight: 700;
-    text-align: center;
-    color: #0f172a;
-  }
+  td.designation-cell { font-size: 12px; font-weight: 700; text-align: center; color: #0f172a; }
+  td.qte-cell { font-size: 15px; font-weight: 600; }
 
-  td.qte-cell {
-    font-size: 15px;
-    font-weight: 600;
-  }
-
-  [contenteditable="true"] {
-    cursor: text;
-    transition: background 0.12s, box-shadow 0.12s;
-  }
-
+  [contenteditable="true"] { cursor: text; transition: background 0.12s, box-shadow 0.12s; }
   [contenteditable="true"]:focus {
-    outline: none;
-    background: #eff6ff !important;
-    box-shadow: inset 0 0 0 2px #2563eb;
+    outline: none; background: #eff6ff !important; box-shadow: inset 0 0 0 2px #2563eb;
   }
 
   .error-msg { color: #dc2626; font-size: 10px; font-weight: 600; }
 
-  /* ====================== IMPRESSION ====================== */
   @media print {
-    body {
-      background: #fff !important;
-      padding: 0 !important;
-      margin: 0 !important;
-    }
-    .container {
-      max-width: 100% !important;
-      display: block !important;
-      gap: 0 !important;
-    }
+    body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+    .container { max-width: 100% !important; display: block !important; gap: 0 !important; }
     .no-print { display: none !important; }
     .table-card {
-      border: none !important;
-      box-shadow: none !important;
-      padding: 0 !important;
-      border-radius: 0 !important;
-      overflow: visible !important;
-      background: #fff !important;
+      border: none !important; box-shadow: none !important; padding: 0 !important;
+      border-radius: 0 !important; overflow: visible !important; background: #fff !important;
     }
-    table {
-      min-width: 0 !important;
-      width: 100% !important;
-      font-size: 12px !important;
-    }
+    table { min-width: 0 !important; width: 100% !important; font-size: 12px !important; }
     th, td {
-      border: 1px solid #000 !important;
-      background: #fff !important;
-      color: #000 !important;
-      box-shadow: none !important;
+      border: 1px solid #000 !important; background: #fff !important;
+      color: #000 !important; box-shadow: none !important;
     }
-    th {
-      font-size: 11px !important;
-      padding: 5px 2px !important;
-    }
-    [contenteditable="true"] {
-      outline: none !important;
-      background: transparent !important;
-      box-shadow: none !important;
-    }
+    th { font-size: 11px !important; padding: 5px 2px !important; }
+    [contenteditable="true"] { outline: none !important; background: transparent !important; box-shadow: none !important; }
   }
 </style>
 </head>
@@ -431,22 +240,20 @@
 
 <div class="container">
 
-  <!-- Header -->
   <header class="app-header no-print">
     <div class="brand">
       <div class="brand-icon">📋</div>
       <div>
         <h1>Fiche d’Inventaire</h1>
-        <p>Gestion des codes-barres EAN & synchronisation Cloud automatique</p>
+        <p>Gestion des codes-barres EAN, import Excel / PDF / Image & synchronisation Cloud automatique</p>
       </div>
     </div>
     <div class="header-badges">
-      <span class="pill" id="baseCount">(0 produit(s) en base)</span>
+      <span class="pill" id="baseCount">0 produit(s) en base</span>
       <span id="cloudStatus" class="cloud-badge cloud-wait">☁️ Sync auto...</span>
     </div>
   </header>
 
-  <!-- Carte saisie et paramètres -->
   <section class="card no-print">
     <div class="controls">
       <div class="field">
@@ -464,19 +271,18 @@
       <button class="btn-excel" onclick="exportToExcel()">💾 Enregistrer Excel</button>
       <button class="btn-print" onclick="window.print()">🖨️ Imprimer</button>
       <button class="btn-clear" onclick="clearAll()">🗑️ Tout effacer</button>
-      <button class="btn-base" onclick="toggleBase()">📚 Base produits (Excel / HTML)</button>
+      <button class="btn-base" onclick="toggleBase()">📚 Base produits (Excel / HTML / PDF / Image)</button>
     </div>
 
-    <!-- Panneau Base produits -->
     <div id="basePanel" style="margin-top: 14px;">
-      <div class="panel-title">Importer votre liste de produits (Excel .xlsx/.xls ou HTML .html)</div>
+      <div class="panel-title">Importer votre liste de produits (Excel, HTML, PDF ou Image)</div>
       <div style="color:#475569; margin-bottom:10px;">
-        Détection automatique des colonnes (EAN/GENCODE/Code et DESIGNATION/LIBELLE/Nom/Article, FR/EN/AR) sur toutes les feuilles.
-        Gestion intelligente des zéros initiaux et liaison automatique des nouveaux codes à une désignation existante.
+        Formats supportés : <b>.xlsx / .xls / .csv</b>, <b>.html</b>, <b>.pdf</b> (texte ou scanné avec OCR), et <b>images .png / .jpg / .jpeg / .webp</b> (OCR automatique).
+        Détection intelligente des codes EAN et désignations, gestion des zéros initiaux et liaison automatique par désignation.
       </div>
       <div class="toolbar" style="margin-bottom:0;">
-        <button class="btn-primary" onclick="triggerFileUpload()">📂 Importer Excel / HTML</button>
-        <input type="file" id="catalogFile" accept=".xlsx,.xls,.html,.htm,.csv,.txt" style="display:none" onchange="handleCatalogFile(event)">
+        <button class="btn-primary" id="importBtn" onclick="triggerFileUpload()">📂 Importer Excel / HTML / PDF / Image</button>
+        <input type="file" id="catalogFile" accept=".xlsx,.xls,.html,.htm,.csv,.txt,.pdf,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleCatalogFile(event)">
       </div>
 
       <div id="mappingBox">
@@ -510,12 +316,10 @@
     </div>
   </section>
 
-  <!-- Barre d'info -->
   <div class="stats-bar no-print">
     <span id="stats"></span>
   </div>
 
-  <!-- Tableau -->
   <div class="table-card">
     <table id="inventoryTable">
       <thead>
@@ -542,7 +346,7 @@
 
 <script>
 /* =========================================================
-   1. CONFIGURATION FIREBASE
+   1. CONFIGURATION FIREBASE & PDF.js
    ========================================================= */
 const firebaseConfig = {
   apiKey: "AIzaSyAw7lpELzVr8gYtXwnFr_d6P7sHBn9_Bkg",
@@ -563,6 +367,10 @@ try {
 }
 
 const auth = firebase.auth();
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
 
 let catalog = {};
 let codeMeta = {};
@@ -896,7 +704,7 @@ function pushItemToFirestore(code, name, addedAt) {
 }
 
 /* =========================================================
-   3. LECTURE INTELLIGENTE EXCEL / HTML
+   3. LECTURE EXCEL / HTML / PDF / IMAGE (OCR)
    ========================================================= */
 function toggleBase() {
   const p = document.getElementById('basePanel');
@@ -987,7 +795,13 @@ function autoDetectColumns(rows) {
   return null;
 }
 
-function importFromParsed(sheetName, headerIdx, colCode, colDes, rows) {
+function importIncomingMap(incoming, sourceName) {
+  const totalInFile = Object.keys(incoming).length;
+  if (!totalInFile) {
+    alert('Aucun produit valide trouvé dans : ' + sourceName);
+    return;
+  }
+
   const normToCanon = {};
   Object.values(catalog).forEach(des => {
     const k = normText(des);
@@ -995,50 +809,40 @@ function importFromParsed(sheetName, headerIdx, colCode, colDes, rows) {
   });
 
   const baseTs = Date.now();
-  let rowIndex = 0;
-  let totalInFile = 0;
+  let idx = 0;
   let added = 0;
   const newlyAdded = [];
-  const start = headerIdx >= 0 ? headerIdx + 1 : 0;
 
-  for (let i = start; i < rows.length; i++) {
-    const r = rows[i];
-    if (!r || !r.length) continue;
-    let code = cleanCode(r[colCode]);
-    const rawDes = String(r[colDes] || '').trim();
-    if (!code || !rawDes) continue;
+  Object.entries(incoming).forEach(([rawCode, rawDes]) => {
+    const code = cleanCode(rawCode);
+    const desStr = String(rawDes || '').trim();
+    if (!code || !desStr) return;
 
-    totalInFile++;
-    const k = normText(rawDes);
+    const k = normText(desStr);
     let canonDes = normToCanon[k];
     if (!canonDes) {
-      canonDes = rawDes;
+      canonDes = desStr;
       normToCanon[k] = canonDes;
     }
 
     const existing = findCatalogCode(code);
     if (existing) {
       if (!catalog[existing]) {
-        const ts = baseTs + rowIndex;
+        const ts = baseTs + idx;
         catalog[existing] = canonDes;
         if (!codeMeta[existing]) codeMeta[existing] = ts;
         newlyAdded.push([existing, canonDes, codeMeta[existing]]);
         added++;
       }
     } else {
-      const ts = baseTs + rowIndex;
+      const ts = baseTs + idx;
       catalog[code] = canonDes;
       codeMeta[code] = ts;
       newlyAdded.push([code, canonDes, ts]);
       added++;
     }
-    rowIndex++;
-  }
-
-  if (!totalInFile) {
-    alert('Aucune ligne valide trouvée avec ces colonnes.');
-    return;
-  }
+    idx++;
+  });
 
   saveLocalOnly();
 
@@ -1049,19 +853,205 @@ function importFromParsed(sheetName, headerIdx, colCode, colDes, rows) {
 
   document.getElementById('mappingBox').style.display = 'none';
   alert(
-    `Feuille : ${sheetName}\n` +
+    `Source : ${sourceName}\n` +
     `Produits lus : ${totalInFile}\n` +
     `Nouveaux ajoutés : ${added}\n` +
     `Total base : ${Object.keys(catalog).length}`
   );
 }
 
-function handleCatalogFile(e) {
+function importFromParsed(sheetName, headerIdx, colCode, colDes, rows) {
+  const incoming = {};
+  const start = headerIdx >= 0 ? headerIdx + 1 : 0;
+
+  for (let i = start; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r || !r.length) continue;
+    const code = cleanCode(r[colCode]);
+    const des = String(r[colDes] || '').trim();
+    if (code && des && !incoming[code]) incoming[code] = des;
+  }
+
+  importIncomingMap(incoming, sheetName);
+}
+
+/* --- Parsing texte OCR / PDF --- */
+function parseLinesToIncoming(text) {
+  const incoming = {};
+  const ignoreWords = [
+    'BALISAGE', 'DESIGNATION', 'RANGEMENT', 'ARTICLE', 'CARTON', 'PALETTE',
+    'QTE', 'CONTROLEE', 'SCANNING', 'CONTROLE', 'INVENTAIRE', 'EAN', 'CODE', 'GENCODE'
+  ];
+
+  const lines = String(text || '').split(/\r?\n/);
+
+  for (let rawLine of lines) {
+    let line = rawLine.replace(/\s+/g, ' ').trim();
+    if (!line) continue;
+
+    const upper = line.toUpperCase();
+    if (ignoreWords.some(w => upper.includes(w)) && !/\b\d{7,14}\b/.test(line)) continue;
+
+    // تجاهل السطور اللي ما فيهاش إلا أرقام متفرقة
+    const matches = line.match(/\b\d{7,14}\b/g);
+    if (!matches) continue;
+
+    for (const eanCandidate of matches) {
+      // غالباً الكود الأول هو EAN
+      const pos = line.indexOf(eanCandidate);
+      let rest = line.slice(pos + eanCandidate.length).trim();
+
+      // حيد تكرار الباركود المقطع (مثال: 0 370008 081906)
+      rest = rest.replace(/^\d\s+\d{5,6}\s+\d{5,6}\b/, '').trim();
+      // حيد أرقام منفصلة فـ الأول أو فالآخر (QTE، إلخ)
+      rest = rest.replace(/^[\d\s\-]+/, '').trim();
+      rest = rest.replace(/\s+\d{1,4}(\s+\d{1,4})*\s*$/, '').trim();
+
+      // خاص الاسم يكون فيه على الأقل حرفين
+      if (/[A-Za-zÀ-ÿ\u0600-\u06FF]{2,}/.test(rest)) {
+        if (!incoming[eanCandidate]) {
+          incoming[eanCandidate] = rest;
+        }
+        break;
+      }
+    }
+  }
+  return incoming;
+}
+
+/* --- PDF --- */
+async function handlePdfFile(arrayBuffer, fileName) {
+  if (!window.pdfjsLib) {
+    alert('Bibliothèque PDF non chargée (vérifiez la connexion Internet).');
+    return;
+  }
+  setCloudBadge('⏳ Analyse PDF...', 'cloud-wait');
+
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  let incoming = {};
+  let usedOcr = false;
+
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const textContent = await page.getTextContent();
+    const items = textContent.items || [];
+
+    if (items.length > 0) {
+      // تجميع العناصر فـ سطور حسب إحداثيات y
+      const rowsMap = new Map();
+      items.forEach(it => {
+        const str = String(it.str || '').trim();
+        if (!str) return;
+        const x = it.transform ? it.transform[4] : 0;
+        const y = it.transform ? it.transform[5] : 0;
+        const yKey = Math.round(y / 4);
+        if (!rowsMap.has(yKey)) rowsMap.set(yKey, []);
+        rowsMap.get(yKey).push({ x, str });
+      });
+
+      const sortedY = Array.from(rowsMap.keys()).sort((a, b) => b - a);
+      const pageLines = [];
+
+      sortedY.forEach(yk => {
+        const rowItems = rowsMap.get(yk).sort((a, b) => a.x - b.x);
+        const rowTexts = rowItems.map(r => r.str);
+        const joined = rowTexts.join(' ').trim();
+        if (joined) pageLines.push(joined);
+
+        // استخراج مباشر بالعمودين (EAN + designation) إلا كانت السطر فيه EAN
+        const eanToken = rowTexts.find(t => /^\d{7,14}$/.test(t));
+        if (eanToken) {
+          const desParts = rowItems
+            .filter(r => r.x > (rowItems.find(q => q.str === eanToken)?.x || 0) + 15)
+            .map(r => r.str)
+            .filter(t => /[A-Za-zÀ-ÿ\u0600-\u06FF]{2,}/.test(t))
+            .filter(t => !['BALISAGE', 'DESIGNATION', 'RANGEMENT', 'QTE', 'SCANNING', 'CONTROLE', 'CARTON', 'PALETTE'].some(w => t.toUpperCase().includes(w)));
+          if (desParts.length > 0) {
+            const des = desParts.join(' ').trim();
+            if (des && !incoming[eanToken]) incoming[eanToken] = des;
+          }
+        }
+      });
+
+      const parsedFromText = parseLinesToIncoming(pageLines.join('\n'));
+      Object.entries(parsedFromText).forEach(([k, v]) => {
+        if (!incoming[k]) incoming[k] = v;
+      });
+    } else {
+      // PDF مصوّر (Scan) => OCR
+      usedOcr = true;
+      const viewport = page.getViewport({ scale: 2 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      const ocrRes = await Tesseract.recognize(canvas, 'fra+eng', {
+        logger: m => {
+          if (m.status === 'recognizing text') {
+            const pct = Math.round(m.progress * 100);
+            setCloudBadge(`⏳ OCR page ${p}/${pdf.numPages} (${pct}%)...`, 'cloud-wait');
+          }
+        }
+      });
+      const parsed = parseLinesToIncoming(ocrRes.data.text);
+      Object.entries(parsed).forEach(([k, v]) => {
+        if (!incoming[k]) incoming[k] = v;
+      });
+    }
+  }
+
+  importIncomingMap(incoming, fileName + (usedOcr ? ' (OCR)' : ''));
+}
+
+/* --- Image OCR --- */
+async function handleImageFile(file) {
+  setCloudBadge('⏳ OCR Image en cours...', 'cloud-wait');
+  const res = await Tesseract.recognize(file, 'fra+eng', {
+    logger: m => {
+      if (m.status === 'recognizing text') {
+        const pct = Math.round(m.progress * 100);
+        setCloudBadge(`⏳ OCR Image (${pct}%)...`, 'cloud-wait');
+      }
+    }
+  });
+  const incoming = parseLinesToIncoming(res.data.text);
+  importIncomingMap(incoming, file.name + ' (OCR)');
+}
+
+async function handleCatalogFile(e) {
   const file = e.target.files[0];
   if (!file) return;
   const ext = file.name.split('.').pop().toLowerCase();
   const reader = new FileReader();
 
+  // PDF
+  if (ext === 'pdf') {
+    const buf = await file.arrayBuffer();
+    try {
+      await handlePdfFile(buf, file.name);
+    } catch (err) {
+      alert('Erreur lecture PDF : ' + err.message);
+      setCloudBadge('☁️ Sync auto', 'cloud-ok');
+    }
+    e.target.value = '';
+    return;
+  }
+
+  // Images
+  if (['png', 'jpg', 'jpeg', 'webp', 'bmp'].includes(ext)) {
+    try {
+      await handleImageFile(file);
+    } catch (err) {
+      alert('Erreur OCR Image : ' + err.message);
+      setCloudBadge('☁️ Sync auto', 'cloud-ok');
+    }
+    e.target.value = '';
+    return;
+  }
+
+  // Excel / CSV / HTML
   reader.onload = function(ev) {
     let sheets = [];
     try {
@@ -1100,8 +1090,13 @@ function handleCatalogFile(e) {
             if (rows.length) sheets.push({ name: 'HTML', rows });
           }
         }
+      } else if (ext === 'txt') {
+        const incoming = parseLinesToIncoming(String(ev.target.result || ''));
+        importIncomingMap(incoming, file.name);
+        e.target.value = '';
+        return;
       } else {
-        alert('Format non supporté. Utilisez Excel (.xlsx/.xls) ou HTML (.html).');
+        alert('Format non supporté.');
         return;
       }
     } catch (err) {
@@ -1258,7 +1253,7 @@ function confirmManualMapping() {
 }
 
 /* =========================================================
-   5. TABLEAU & BARCODES
+   5. TABLEAU, BARCODES & ÉDITION EN TEMPS RÉEL
    ========================================================= */
 function centerBarcodeSvg(svg) {
   const w = svg.getAttribute('width') || (svg.width && svg.width.baseVal ? svg.width.baseVal.value : 0);
@@ -1274,21 +1269,33 @@ function centerBarcodeSvg(svg) {
   svg.style.height = 'auto';
 }
 
-function renderBarcodeToSvg(svg, rawCode, barHeight, showText) {
+function clearBarcodeSvg(svg) {
+  if (!svg) return;
   while (svg.firstChild) svg.removeChild(svg.firstChild);
-  const codeStr = repairCodeForDisplay(rawCode);
-  if (!codeStr) {
-    return { rendered: false, finalCode: '' };
-  }
+  svg.removeAttribute('width');
+  svg.removeAttribute('height');
+  svg.removeAttribute('viewBox');
+}
+
+// ترسم الباركود بلا ما تضيف check digit لكود 12 رقم إلا إلا كان مدرج فـ القاعدة
+function renderBarcodeToSvg(svg, rawCode, barHeight, showText, allow12Auto = true) {
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const codeStr = cleanCode(rawCode);
+  if (!codeStr) return { rendered: false, finalCode: '' };
 
   let code = codeStr, chosenFormat = 'CODE128';
-  if (/^\d{12}$/.test(code)) { code += calcEan13Check(code); chosenFormat = 'EAN13'; }
-  else if (/^\d{13}$/.test(code)) {
+  if (/^\d{12}$/.test(code) && allow12Auto) {
+    code += calcEan13Check(code);
+    chosenFormat = 'EAN13';
+  } else if (/^\d{13}$/.test(code)) {
     if (isValidEan13(code)) chosenFormat = 'EAN13';
     else { code = code.slice(0, 12) + calcEan13Check(code.slice(0, 12)); chosenFormat = 'EAN13'; }
+  } else if (/^\d{8}$/.test(code) && isValidEan8(code)) {
+    chosenFormat = 'EAN8';
+  } else if (/^\d{7}$/.test(code)) {
+    code += calcEan8Check(code);
+    chosenFormat = 'EAN8';
   }
-  else if (/^\d{8}$/.test(code) && isValidEan8(code)) chosenFormat = 'EAN8';
-  else if (/^\d{7}$/.test(code)) { code += calcEan8Check(code); chosenFormat = 'EAN8'; }
 
   try {
     JsBarcode(svg, code, {
@@ -1317,14 +1324,8 @@ function renderBarcodeToSvg(svg, rawCode, barHeight, showText) {
       centerBarcodeSvg(svg);
       return { rendered: true, finalCode: code };
     } catch(e2) {
-      const errText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      errText.setAttribute('x', '2');
-      errText.setAttribute('y', '15');
-      errText.setAttribute('fill', '#dc2626');
-      errText.setAttribute('font-size', '11');
-      errText.textContent = 'Code invalide';
-      svg.appendChild(errText);
-      return { rendered: false, finalCode: code };
+      clearBarcodeSvg(svg);
+      return { rendered: false, finalCode: '' };
     }
   }
 }
@@ -1340,15 +1341,60 @@ function bindDesignationAutoSave(tdDes, tdEan) {
     const val = tdDes.textContent.trim();
     const ean = cleanCode(tdEan.dataset.ean || tdEan.textContent);
     if (ean && val && val !== '...') {
-      const key = findCatalogCode(ean) || ean;
+      const key = (ean in catalog) ? ean : (findCatalogCode(ean) || ean);
       if (!catalog[key] || catalog[key] !== val) {
         catalog[key] = val;
+        if (!codeMeta[key]) codeMeta[key] = Date.now();
         saveLocalOnly();
-        pushItemToFirestore(key, val, codeMeta[key] || Date.now());
+        pushItemToFirestore(key, val, codeMeta[key]);
         if (authReady) setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
       }
     }
   });
+}
+
+// التعديل اللحظي للـ EAN
+function handleLiveEanChange(tdEan, tdBarcode, tdDes, barHeight) {
+  const raw = cleanCode(tdEan.textContent);
+  const svg = tdBarcode.querySelector('svg');
+  tdEan.dataset.ean = raw;
+
+  // 1. إلا كان الكود خاوي => نحيّدو الباركود والاسم فوراً
+  if (!raw) {
+    clearBarcodeSvg(svg);
+    tdDes.textContent = '';
+    tdEan.dataset.code = '';
+    return;
+  }
+
+  // 2. نلقاو الكود بالضبط فـ القاعدة (بلا auto-repair للصفر باش إلا نقصتي رقم يختفي)
+  let exactMatch = '';
+  if (raw in catalog) {
+    exactMatch = raw;
+  }
+
+  if (exactMatch) {
+    const res = renderBarcodeToSvg(svg, exactMatch, barHeight, true, true);
+    tdEan.dataset.code = res.finalCode || exactMatch;
+    tdDes.textContent = catalog[exactMatch] || '';
+    return;
+  }
+
+  // 3. إلا ماشي موجود فـ القاعدة: واش هو EAN كامل صحيح بحد ذاته (13 أو 8)؟
+  const isCompleteValidEan =
+    (/^\d{13}$/.test(raw) && isValidEan13(raw)) ||
+    (/^\d{8}$/.test(raw) && isValidEan8(raw));
+
+  if (isCompleteValidEan) {
+    const res = renderBarcodeToSvg(svg, raw, barHeight, true, false);
+    tdEan.dataset.code = res.finalCode || raw;
+    tdDes.textContent = '';
+  } else {
+    // أي كود ناقص (مثلاً 12 من 13، ولا 11 من 12...) => الباركود والاسم يختفيو فوراً
+    clearBarcodeSvg(svg);
+    tdDes.textContent = '';
+    tdEan.dataset.code = '';
+  }
 }
 
 function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
@@ -1359,33 +1405,30 @@ function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
     }
   });
 
+  // لحظي مع كل حرف / حذف
+  tdEan.addEventListener('input', () => {
+    handleLiveEanChange(tdEan, tdBarcode, tdDes, barHeight);
+  });
+
+  // عند الخروج من الخانة
   tdEan.addEventListener('blur', () => {
-    const oldEan = cleanCode(tdEan.dataset.ean || '');
-    let newEan = cleanCode(tdEan.textContent);
-    newEan = repairCodeForDisplay(newEan);
-    tdEan.textContent = newEan;
-    tdEan.dataset.ean = newEan;
+    handleLiveEanChange(tdEan, tdBarcode, tdDes, barHeight);
 
-    const svg = tdBarcode.querySelector('svg');
-    if (svg) {
-      const res = renderBarcodeToSvg(svg, newEan, barHeight, true);
-      tdEan.dataset.code = res.finalCode || newEan;
-    }
+    const raw = cleanCode(tdEan.dataset.ean || '');
+    if (!raw) return;
 
-    if (newEan !== oldEan && newEan) {
-      const curDes = tdDes.textContent.trim();
-      const matched = findCatalogCode(newEan);
-      if ((!curDes || curDes === '...') && matched && catalog[matched]) {
-        tdDes.textContent = catalog[matched];
-      } else if (curDes && curDes !== '...') {
-        if (!catalog[newEan] || catalog[newEan] !== curDes) {
-          catalog[newEan] = curDes;
-          codeMeta[newEan] = Date.now();
-          saveLocalOnly();
-          pushItemToFirestore(newEan, curDes, codeMeta[newEan]);
-          if (authReady) setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
-        }
-      }
+    // إلا كان كود جديد كامل (13 أو 8) وكان عندو اسم، نحفظوه فـ القاعدة
+    const curDes = tdDes.textContent.trim();
+    const isCompleteValidEan =
+      (/^\d{13}$/.test(raw) && isValidEan13(raw)) ||
+      (/^\d{8}$/.test(raw) && isValidEan8(raw));
+
+    if (curDes && isCompleteValidEan && !catalog[raw]) {
+      catalog[raw] = curDes;
+      codeMeta[raw] = Date.now();
+      saveLocalOnly();
+      pushItemToFirestore(raw, curDes, codeMeta[raw]);
+      if (authReady) setCloudBadge('☁️ Sync auto OK', 'cloud-ok');
     }
   });
 }
@@ -1414,6 +1457,7 @@ function generateAll() {
 
     let displayCode = inputCode;
 
+    // إلا كان DESIGNATION مشترك مع كود جديد آخر، ناخدو الكود الأحدث
     if (designation) {
       const linked = getLinkedCodes(designation);
       if (linked.length > 0) {
@@ -1446,9 +1490,21 @@ function generateAll() {
     tdBarcode.className = 'barcode-cell';
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     tdBarcode.appendChild(svg);
-    const res = renderBarcodeToSvg(svg, displayCode, barHeight, showText);
-    tdEan.dataset.code = res.finalCode || displayCode;
-    if (res.rendered) successCount++;
+
+    // إلا الكود معروف أو كامل، نرسم الباركود
+    const isKnown = (displayCode in catalog) || findCatalogCode(displayCode);
+    const isFullValid =
+      (/^\d{13}$/.test(displayCode) && isValidEan13(displayCode)) ||
+      (/^\d{8}$/.test(displayCode) && isValidEan8(displayCode)) ||
+      /^\d{12}$/.test(displayCode);
+
+    if (isKnown || isFullValid) {
+      const res = renderBarcodeToSvg(svg, displayCode, barHeight, showText, true);
+      tdEan.dataset.code = res.finalCode || displayCode;
+      if (res.rendered) successCount++;
+    } else {
+      tdEan.dataset.code = '';
+    }
     tr.appendChild(tdBarcode);
 
     // 3. DESIGNATION
