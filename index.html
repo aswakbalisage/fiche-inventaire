@@ -224,7 +224,7 @@
   }
 
   td.barcode-cell svg {
-    display: block !important;
+    display: inline-block !important;
     vertical-align: middle !important;
     max-width: 100% !important;
     height: auto !important;
@@ -234,7 +234,7 @@
 
   td.barcode-cell svg.svg-hidden {
     visibility: hidden !important;
-    display: block !important;
+    display: inline-block !important;
   }
 
   td.designation-cell {
@@ -273,7 +273,6 @@
   }
 
   .error-msg { color: #dc2626; font-size: 10px; font-weight: 600; }
-  #inputError { color: #b42335; font-size: 13px; margin: 6px 0 0; font-weight: 600; }
 
   @media print {
     body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
@@ -303,7 +302,8 @@ body{padding:0 24px 40px;background:var(--bg)}
 .container{max-width:1600px;gap:22px}
 .app-header{margin:0 -24px;padding:18px 32px;border-radius:0;background:#14233e;box-shadow:none}
 .brand-icon{background:#3159d9;width:46px;height:46px;border-radius:12px}.brand h1{font-size:21px}.brand p{font-size:12px;color:#b6c3d8}
-.page-intro{display:flex;justify-content:space-between;align-items:end;gap:12px;padding-top:8px}.page-intro h2{font-size:28px;letter-spacing:-.8px;margin:5px 0}.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.5px;color:#3159d9}.page-intro p,.section-note{color:#64748b;font-size:13px;margin:4px 0}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.metric{background:white;border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center}.metric-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;background:#edf2ff;color:#3159d9;border-radius:12px}.metric:nth-child(4) .metric-icon{background:#e8f7f0;color:#07825c}.metric small{display:block;color:#64748b;font-size:12px;font-weight:600}.metric strong{display:block;font-size:26px;letter-spacing:-.6px;margin-top:4px}.card{padding:24px;box-shadow:none}.section-title{font-size:17px;font-weight:750;margin:0 0 5px}.controls{grid-template-columns:minmax(0,3fr) minmax(160px,1fr);margin-top:20px;gap:24px}textarea{height:116px;background:#f8faff;padding:14px}input[type=number]{height:42px}button{min-height:42px;padding:10px 16px;border-radius:9px;gap:8px}.toolbar{gap:10px}.btn-excel,.btn-print,.btn-base{background:white;color:#334155;border:1px solid #dbe3ef;box-shadow:none}.btn-excel:hover,.btn-print:hover,.btn-base:hover{background:#edf2ff;color:#2446b8}.btn-clear{margin-left:auto}.table-card{padding:0;box-shadow:none;overflow:auto}.table-heading{padding:20px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}.table-card th{background:#edf2f8;color:#344563;border-color:#dce4ef;font-size:11px;padding:12px 5px}.table-card td{border-color:#e4eaf2}.table-card td.designation-cell{text-align:left;padding-left:12px}.table-card tbody tr:nth-child(even){background:#f8faff}.table-card tbody tr:hover{background:#eef4ff}.stats-bar{padding:0;font-size:12px}.stats-bar span:empty{display:none}.empty-hint{padding:30px;text-align:center;color:#64748b;font-size:13px}.table-card:has(#tableBody tr) .empty-hint{display:none}#basePanel{background:#f7f9ff;border-color:#dce5f8}.panel-title{color:#243d81}svg.ui-icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.metric-icon svg,.brand-icon svg{width:24px;height:24px}
+.page-intro{display:flex;justify-content:space-between;align-items:end;gap:12px;padding-top:8px}.page-intro h2{font-size:28px;letter-spacing:-.8px;margin:5px 0}.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.5px;color:#3159d9}.page-intro p,.section-note{color:#64748b;font-size:13px;margin:4px 0}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.metric{background:white;border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center}.metric-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;background:#edf2ff;color:#3159d9;border-radius:12px}.metric:nth-child(4) .metric-icon{background:#e8f7f0;color:#07825c}.metric small{display:block;color:#64748b;font-size:12px;font-weight:600}.metric strong{display:block;font-size:26px;letter-spacing:-.6px;margin-top:4px}.card{padding:24px;box-shadow:none}.section-title{font-size:17px;font-weight:750;margin:0 0 5px}.controls{grid-template-columns:minmax(0,3fr) minmax(160px,1fr);margin-top:20px;gap:24px}textarea{height:116px;background:#f8faff;padding:14px}input[type=number]{height:42px}button{min-height:42px;padding:10px 16px;border-radius:9px;gap:8px}.toolbar{gap:10px}.btn-excel,.btn-print,.btn-base{background:white;color:#334155;border:1px solid #dbe3ef;box-shadow:none}.btn-excel:hover,.btn-print:hover,.btn-base:hover{background:#edf2ff;color:#2446b8}.btn-clear{margin-left:auto}.table-card{padding:0;box-shadow:none;overflow:auto}.table-heading{padding:20px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}.table-card th{background:#edf2f8;color:#344563;border-color:#dce4ef;font-size:11px;padding:12px 5px}.table-card td{border-color:#e4eaf2}.table-card td.designation-cell{text-align:left;padding-left:12px}.table-card tbody tr:nth-child(even){background:#f8faff}.table-card tbody tr:hover{background:#eef4ff}.stats-bar{padding:0;font-size:12px}.stats-bar span:empty{display:none
+}.empty-hint{padding:30px;text-align:center;color:#64748b;font-size:13px}.table-card:has(#tableBody tr) .empty-hint{display:none}#basePanel{background:#f7f9ff;border-color:#dce5f8}.panel-title{color:#243d81}svg.ui-icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.metric-icon svg,.brand-icon svg{width:24px;height:24px}
 @media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:1fr}.app-header{padding:16px 24px}.brand p{display:none}.btn-clear{margin-left:0}}
 @media(max-width:480px){body{padding:0 12px 24px}.app-header{margin:0 -12px;padding:14px}.metric{padding:12px;gap:8px}.metric-icon{width:32px;height:32px}.metric strong{font-size:22px}.card{padding:16px}.page-intro h2{font-size:24px}.toolbar button{flex:1;justify-content:center}.header-badges{gap:5px}}
 }
@@ -414,6 +414,7 @@ body{padding:0 24px 40px;background:var(--bg)}
       <div class="toolbar" style="margin-bottom:0;">
         <button class="btn-primary" id="importBtn" onclick="triggerFileUpload()">📂 Importer Excel / HTML / PDF / Image</button>
         <input type="file" id="catalogFile" accept=".xlsx,.xls,.html,.htm,.csv,.txt,.pdf,.png,.jpg,.jpeg,.webp" style="display:none" onchange="handleCatalogFile(event)">
+        <button class="btn-clear" type="button" onclick="openAdmin()">🔐 Gérer la liste (Admin)</button>
       </div>
 
       <div id="mappingBox">
@@ -455,18 +456,18 @@ body{padding:0 24px 40px;background:var(--bg)}
     <table id="inventoryTable">
       <thead>
         <tr>
-          <th rowspan="2" style="width: 10%;">EAN</th>
+          <th rowspan="2" style="width: 12%;">EAN</th>
           <th rowspan="2" style="width: 18%;">BALISAGE</th>
-          <th rowspan="2" style="width: 24%;">DESIGNATION</th>
-          <th colspan="2" style="width: 12.5%;">RANGEMENT DES ARTICLES</th>
+          <th rowspan="2" style="width: 25.5%;">DESIGNATION</th>
+          <th colspan="2" style="width: 11.5%;">RANGEMENT DES ARTICLES</th>
           <th rowspan="2" style="width: 5.5%;">QTE</th>
           <th rowspan="2" style="width: 7.5%;">QTE CONTROLEE</th>
-          <th rowspan="2" style="width: 8%;">SCANNING</th>
-          <th rowspan="2" style="width: 8%;">CONTROLE SCANNING</th>
+          <th rowspan="2" style="width: 10%;">SCANNING</th>
+          <th rowspan="2" style="width: 10%;">CONTROLE SCANNING</th>
         </tr>
         <tr>
-          <th class="sub-header" style="width: 6.75%;">N° CARTON</th>
-          <th class="sub-header" style="width: 6.75%;">N° PALETTE</th>
+          <th class="sub-header" style="width: 5.75%;">N° CARTON</th>
+          <th class="sub-header" style="width: 5.75%;">N° PALETTE</th>
         </tr>
       </thead>
       <tbody id="tableBody"></tbody>
@@ -474,6 +475,28 @@ body{padding:0 24px 40px;background:var(--bg)}
   </div>
 
 </div>
+
+<dialog id="adminDialog" class="no-print" style="width:min(820px,calc(100% - 16px));max-height:90vh;border:0;border-radius:14px;padding:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <h3 style="margin:0">Gestion de la liste</h3>
+    <button type="button" onclick="document.getElementById('adminDialog').close()">Fermer</button>
+  </div>
+  <div id="adminLogin" style="margin-top:12px">
+    <input id="adminEmail" type="email" placeholder="E-mail admin" style="width:100%;padding:9px;margin-bottom:8px">
+    <input id="adminPass" type="password" placeholder="Mot de passe" style="width:100%;padding:9px;margin-bottom:10px">
+    <button type="button" class="btn-primary" id="adminLoginBtn" onclick="adminSignIn()">Se connecter</button>
+  </div>
+  <div id="adminPanel" hidden>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+      <input id="newCode" placeholder="Nouveau code" style="flex:1 1 150px;padding:9px">
+      <input id="newName" placeholder="Désignation" style="flex:2 1 220px;padding:9px">
+      <button type="button" class="btn-primary" onclick="adminAdd()">Ajouter</button>
+    </div>
+    <input id="adminSearch" placeholder="Rechercher par code ou désignation" style="width:100%;padding:9px" oninput="adminRender()">
+    <p id="adminInfo" style="font-size:12px;color:#64748b"></p>
+    <div id="adminList"></div>
+  </div>
+</dialog>
 
 <dialog id="receiveDialog" class="no-print" aria-labelledby="receiveTitle">
   <div class="receive-head"><h2 id="receiveTitle">Recevoir les codes</h2><button id="receiveClose" type="button" class="receive-close" aria-label="Fermer">Fermer</button></div>
@@ -565,55 +588,25 @@ function isValidEan8(c) {
 function repairCodeForDisplay(raw) {
   let c = cleanCode(raw);
   if (!/^\d+$/.test(c)) return c;
-
-  // 11 chiffres sans 0 initial (ex: 37000733621 -> 037000733621 UPC-A)
-  if (c.length === 11 && !c.startsWith('0')) {
-    c = '0' + c;
-  }
-
-  // UPC-A : 12 chiffres commençant par 0
-  if (c.length === 12 && c.startsWith('0')) {
-    if (!isValidEan13('0' + c)) {
-      c = c.slice(0, 11) + calcEan13Check('0' + c.slice(0, 11));
-    }
-    return c;
-  }
-
-  // 12 chiffres sans 0 initial -> compléter en EAN-13
-  if (c.length === 12 && !c.startsWith('0')) {
-    return c + calcEan13Check(c);
-  }
-
-  // 13 chiffres -> corriger la clé si besoin
-  if (c.length === 13) {
-    if (!isValidEan13(c)) {
-      return c.slice(0, 12) + calcEan13Check(c.slice(0, 12));
-    }
-    return c;
-  }
-
-  // EAN-8
-  if (c.length === 7) return c + calcEan8Check(c);
-  if (c.length === 8 && !isValidEan8(c)) {
-    return c.slice(0, 7) + calcEan8Check(c.slice(0, 7));
-  }
-
+  if (c.length === 11 && !c.startsWith('0')) return '0' + c;
+  if (c.length === 12 && isValidEan13('0' + c)) return '0' + c;
   return c;
 }
 
 function getCanonicalEan(raw) {
   const c = repairCodeForDisplay(raw);
   if (!/^\d+$/.test(c)) return 'TEXT:' + c;
-
-  if (c.length === 12 && c.startsWith('0') && isValidEan13('0' + c)) {
-    return '0' + c;
+  if (c.length === 11 && !c.startsWith('0')) {
+    const d = '0' + c;
+    return d + calcEan13Check(d);
+  }
+  if (c.length === 12) {
+    if (isValidEan13('0' + c)) return '0' + c;
+    return c + calcEan13Check(c);
   }
   if (c.length === 13) {
     if (isValidEan13(c)) return c;
     return c.slice(0, 12) + calcEan13Check(c.slice(0, 12));
-  }
-  if (c.length === 12) {
-    return c + calcEan13Check(c);
   }
   if (c.length === 8 && isValidEan8(c)) return 'EAN8:' + c;
   if (c.length === 7) return 'EAN8:' + c + calcEan8Check(c);
@@ -632,21 +625,12 @@ function getCodeVariants(raw) {
     if (c.length === 11 && !c.startsWith('0')) {
       const d = '0' + c;
       vars.add(d);
-      if (isValidEan13('0' + d)) {
-        vars.add('0' + d);
-        vars.add(('0' + d).replace(/^0+/, ''));
-      } else {
-        const e = d + calcEan13Check(d);
-        vars.add(e);
-        vars.add(e.replace(/^0+/, ''));
-      }
+      const e = d + calcEan13Check(d);
+      vars.add(e);
+      vars.add(e.replace(/^0+/, ''));
     } else if (c.length === 12) {
-      if (c.startsWith('0') && isValidEan13('0' + c)) {
-        vars.add(c);
-        vars.add(c.replace(/^0+/, ''));
-      } else if (isValidEan13('0' + c)) {
+      if (isValidEan13('0' + c)) {
         vars.add('0' + c);
-        vars.add(('0' + c).replace(/^0+/, ''));
       } else {
         const e = c + calcEan13Check(c);
         vars.add(e);
@@ -740,8 +724,64 @@ function initFirestoreSync() {
   });
 }
 
-function startFirestoreSync() {
+function lastReset() {
+  return Number(localStorage.getItem('inventaire_reset_at') || 0);
+}
+const ADMIN_UID = 'MfYnb2m9xpQSgC7IjxUaoA3FnzF3';
+function readMap(key) {
+  try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; }
+}
+function markUpdated(code, at) {
+  const m = readMap('inventaire_updated');
+  m[code] = at;
+  localStorage.setItem('inventaire_updated', JSON.stringify(m));
+}
+function applyDeleted(codes) {
+  const m = Object.assign(readMap('inventaire_deleted'), codes || {});
+  localStorage.setItem('inventaire_deleted', JSON.stringify(m));
+  Object.keys(m).forEach(code => {
+    if (code in catalog && (codeMeta[code] || 0) <= m[code]) { delete catalog[code]; delete codeMeta[code]; }
+  });
+  saveLocalOnly();
+}
+function isStale(code, addedAt) {
+  return addedAt <= lastReset() || addedAt <= (readMap('inventaire_deleted')[code] || 0);
+}
+function applyUpdate(code, data) {
+  if (!data.updatedAt || data.updatedAt <= (readMap('inventaire_updated')[code] || 0)) return false;
+  catalog[findCatalogCode(code) || code] = String(data.name).trim();
+  markUpdated(code, data.updatedAt);
+  return true;
+}
+function applyReset(at) {
+  if (!at || at <= lastReset()) return;
+  localStorage.setItem('inventaire_reset_at', String(at));
+  Object.keys(catalog).forEach(code => {
+    if ((codeMeta[code] || 0) <= at) { delete catalog[code]; delete codeMeta[code]; }
+  });
+  saveLocalOnly();
+}
+
+async function startFirestoreSync() {
   setCloudBadge('☁️ Lecture serveur...', 'cloud-wait');
+  const resetRef = db.collection('meta').doc('reset');
+  try {
+    const snap = await resetRef.get({ source: 'server' });
+    if (snap.exists) applyReset(snap.data().at);
+  } catch (e) {
+    console.warn('Lecture reset impossible:', e);
+  }
+  const deletedRef = db.collection('meta').doc('deleted');
+  try {
+    const snap = await deletedRef.get({ source: 'server' });
+    if (snap.exists) applyDeleted(snap.data().codes);
+  } catch (e) {
+    console.warn('Lecture suppressions impossible:', e);
+  }
+  deletedRef.onSnapshot(snap => { if (snap.exists) applyDeleted(snap.data().codes); },
+                        err => console.warn('Deleted listener:', err));
+  resetRef.onSnapshot(snap => { if (snap.exists) applyReset(snap.data().at); },
+                      err => console.warn('Reset listener:', err));
 
   db.collection('catalog').get({ source: 'server' }).then(snapshot => {
     isCloudReady = true;
@@ -753,7 +793,8 @@ function startFirestoreSync() {
       const code = cleanCode(data.code || doc.id);
       const name = String(data.name || '').trim();
       const addedAt = (typeof data.addedAt === 'number' && data.addedAt > 0) ? data.addedAt : 1;
-      if (code && name) {
+      if (code && name && !isStale(code, addedAt)) {
+        if (applyUpdate(code, data)) cloudAddedLocal++;
         cloudCodes.add(code);
         const existing = findCatalogCode(code);
         if (!existing) {
@@ -800,7 +841,8 @@ function startFirestoreSync() {
         const code = cleanCode(data.code || doc.id);
         const name = String(data.name || '').trim();
         const addedAt = (typeof data.addedAt === 'number' && data.addedAt > 0) ? data.addedAt : 1;
-        if (code && name) {
+        if (code && name && !isStale(code, addedAt)) {
+        if (applyUpdate(code, data)) added++;
           const existing = findCatalogCode(code);
           if (!existing) {
             catalog[code] = name;
@@ -828,7 +870,8 @@ function listenRealtimeChanges() {
       const code = cleanCode(data.code || doc.id);
       const name = String(data.name || '').trim();
       const addedAt = (typeof data.addedAt === 'number' && data.addedAt > 0) ? data.addedAt : 1;
-      if (code && name) {
+      if (code && name && !isStale(code, addedAt)) {
+        if (applyUpdate(code, data)) changed++;
         const existing = findCatalogCode(code);
         if (!existing) {
           catalog[code] = name;
@@ -878,6 +921,147 @@ function pushItemToFirestore(code, name, addedAt) {
     { code: cleanCode(code), name: String(name), addedAt: Number(addedAt || Date.now()) },
     { merge: true }
   ).catch(err => console.warn('Erreur write:', err));
+}
+
+/* --- Gestion de la liste (admin) --- */
+let adminDb = null;
+let adminItems = [];
+
+function adminApp() {
+  return firebase.apps.find(a => a.name === 'admin') || firebase.initializeApp(firebaseConfig, 'admin');
+}
+function openAdmin() {
+  document.getElementById('adminLogin').hidden = false;
+  document.getElementById('adminPanel').hidden = true;
+  const dlg = document.getElementById('adminDialog');
+  dlg.onclose = () => {
+    adminDb = null; adminItems = [];
+    document.getElementById('adminList').replaceChildren();
+    adminApp().auth().signOut().catch(() => {});
+  };
+  dlg.showModal();
+}
+async function adminSignIn() {
+  const email = document.getElementById('adminEmail').value.trim();
+  const pass = document.getElementById('adminPass').value;
+  if (!email || !pass) return alert('Saisissez l’e-mail et le mot de passe.');
+  const btn = document.getElementById('adminLoginBtn');
+  btn.disabled = true;
+  try {
+    const app = adminApp();
+    await app.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+    const cred = await app.auth().signInWithEmailAndPassword(email, pass);
+    if (cred.user.uid !== ADMIN_UID) throw new Error('Ce compte n’est pas administrateur.');
+    adminDb = app.firestore();
+    const snap = await adminDb.collection('catalog').get({ source: 'server' });
+    // anciens codes déjà supprimés mais encore présents dans le Cloud
+    const old = snap.docs.filter(d => isStale(cleanCode(d.data().code || d.id), Number(d.data().addedAt) || 1));
+    if (old.length && confirm(`${old.length} ancien(s) code(s) supprimé(s) sont encore dans le Cloud.\nLes effacer définitivement ?`)) {
+      for (let i = 0; i < old.length; i += 400) {
+        const batch = adminDb.batch();
+        old.slice(i, i + 400).forEach(d => batch.delete(d.ref));
+        await batch.commit();
+      }
+    }
+    adminItems = snap.docs.map(d => ({
+      ref: d.ref,
+      code: cleanCode(d.data().code || d.id),
+      name: String(d.data().name || ''),
+      addedAt: Number(d.data().addedAt) || 1
+    })).filter(it => !isStale(it.code, it.addedAt)); // comme le reste du site
+    document.getElementById('adminPass').value = '';
+    document.getElementById('adminLogin').hidden = true;
+    document.getElementById('adminPanel').hidden = false;
+    adminRender();
+  } catch (err) {
+    alert('Connexion refusée : ' + (err.code || err.message));
+  } finally {
+    btn.disabled = false;
+  }
+}
+function adminRender() {
+  const q = normText(document.getElementById('adminSearch').value);
+  const found = adminItems
+    .filter(it => !q || it.code.includes(q) || normText(it.name).includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  document.getElementById('adminInfo').textContent =
+    `${found.length} code(s) sur ${adminItems.length}` + (found.length > 100 ? ' · 100 affichés, précisez la recherche' : '');
+  const list = document.getElementById('adminList');
+  list.replaceChildren();
+  found.slice(0, 100).forEach(item => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-top:1px solid #e2e8f0';
+    const code = document.createElement('b');
+    code.textContent = item.code;
+    code.style.cssText = 'flex:0 0 130px;font-size:13px';
+    const input = document.createElement('input');
+    input.value = item.name;
+    input.style.cssText = 'flex:1 1 220px;padding:8px';
+    const save = document.createElement('button');
+    save.type = 'button'; save.className = 'btn-primary'; save.textContent = 'Enregistrer';
+    save.onclick = () => adminSave(item, input.value.trim());
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'btn-clear'; del.textContent = 'Supprimer';
+    del.onclick = () => adminDelete(item);
+    row.append(code, input, save, del);
+    list.appendChild(row);
+  });
+}
+async function adminSave(item, name) {
+  if (!name || name === item.name) return;
+  let targets = [item];
+  const same = adminItems.filter(x => x !== item && normText(x.name) === normText(item.name));
+  if (same.length && confirm(`${same.length} autre(s) code(s) ont la même désignation.\nOK : les modifier tous.\nAnnuler : modifier seulement ${item.code}.`)) {
+    targets = targets.concat(same);
+  }
+  try {
+    const at = Date.now();
+    for (let i = 0; i < targets.length; i += 400) {
+      const batch = adminDb.batch();
+      targets.slice(i, i + 400).forEach(t => batch.set(t.ref, { code: t.code, name, updatedAt: at }, { merge: true }));
+      await batch.commit();
+    }
+    targets.forEach(t => { t.name = name; catalog[t.code] = name; markUpdated(t.code, at); });
+    saveLocalOnly();
+    adminRender();
+  } catch (err) {
+    alert('Modification échouée : ' + (err.code || err.message));
+  }
+}
+async function adminDelete(item) {
+  if (!confirm(`Supprimer le code ${item.code} ?\n${item.name}`)) return;
+  try {
+    const at = Date.now();
+    const batch = adminDb.batch();
+    batch.delete(item.ref);
+    batch.set(adminDb.collection('meta').doc('deleted'), { codes: { [item.code]: at } }, { merge: true });
+    await batch.commit();
+    adminItems = adminItems.filter(x => x !== item);
+    applyDeleted({ [item.code]: at });
+    adminRender();
+  } catch (err) {
+    alert('Suppression échouée : ' + (err.code || err.message));
+  }
+}
+async function adminAdd() {
+  const code = cleanCode(document.getElementById('newCode').value);
+  const name = document.getElementById('newName').value.trim();
+  if (!/^[0-9]{1,64}$/.test(code) || !name) return alert('Saisissez un code (chiffres) et une désignation.');
+  if (adminItems.some(x => x.code === code)) return alert('Ce code existe déjà : modifiez-le dans la liste.');
+  try {
+    const at = Date.now();
+    const ref = adminDb.collection('catalog').doc(safeDocId(code));
+    await ref.set({ code, name, addedAt: at, updatedAt: at });
+    adminItems.push({ ref, code, name, addedAt: at });
+    catalog[code] = name; codeMeta[code] = at; markUpdated(code, at);
+    saveLocalOnly();
+    document.getElementById('newCode').value = '';
+    document.getElementById('newName').value = '';
+    document.getElementById('adminSearch').value = code;
+    adminRender();
+  } catch (err) {
+    alert('Ajout échoué : ' + (err.code || err.message));
+  }
 }
 
 /* =========================================================
@@ -1430,7 +1614,7 @@ function centerBarcodeSvg(svg) {
   }
   svg.classList.remove('svg-hidden');
   svg.style.visibility = 'visible';
-  svg.style.display = 'block';
+  svg.style.display = 'inline-block';
   svg.style.marginLeft = 'auto';
   svg.style.marginRight = 'auto';
   svg.style.maxWidth = '100%';
@@ -1442,7 +1626,7 @@ function clearBarcodeSvg(svg) {
   if (!svg) return;
   svg.classList.add('svg-hidden');
   svg.style.visibility = 'hidden';
-  svg.style.display = 'block';
+  svg.style.display = 'inline-block';
 }
 
 function renderBarcodeToSvg(svg, rawCode, barHeight, showText, allow12Auto = true, exact = false) {
@@ -1454,30 +1638,28 @@ function renderBarcodeToSvg(svg, rawCode, barHeight, showText, allow12Auto = tru
   }
 
   let code = codeStr, chosenFormat = 'CODE128';
-
   if (exact) {
     if (isValidEan13(code)) chosenFormat = 'EAN13';
-    else if (/^\d{12}$/.test(code) && isValidEan13('0' + code)) {
-      code = '0' + code;
-      chosenFormat = 'EAN13';
-    } else if (isValidEan8(code)) chosenFormat = 'EAN8';
-  } else {
-    // Convertir UPC-A (12 chiffres commençant par 0) en EAN-13 (0 + 12 chiffres)
-    // Mêmes barres, même largeur, même hauteur et même alignement que tout EAN-13
-    if (/^\d{12}$/.test(code) && code.startsWith('0') && isValidEan13('0' + code)) {
-      code = '0' + code;
-      chosenFormat = 'EAN13';
-    } else if (isValidEan13(code)) {
-      chosenFormat = 'EAN13';
-    } else if (/^\d{12}$/.test(code) && allow12Auto) {
-      code += calcEan13Check(code);
-      chosenFormat = 'EAN13';
-    } else if (isValidEan8(code)) {
-      chosenFormat = 'EAN8';
-    } else if (/^\d{7}$/.test(code)) {
-      code += calcEan8Check(code);
-      chosenFormat = 'EAN8';
-    }
+    else if (isValidEan8(code)) chosenFormat = 'EAN8';
+    else if (/^\d{12}$/.test(code) && isValidEan13('0' + code)) chosenFormat = 'UPC';
+    // Ambiguous or non-GTIN numeric data: CODE128 preserves every digit.
+  } else if (/^\d{12}$/.test(code) && allow12Auto) {
+    code += calcEan13Check(code);
+    chosenFormat = 'EAN13';
+  } else if (/^\d{13}$/.test(code)) {
+    if (isValidEan13(code)) chosenFormat = 'EAN13';
+    else { code = code.slice(0, 12) + calcEan13Check(code.slice(0, 12)); chosenFormat = 'EAN13'; }
+  } else if (/^\d{8}$/.test(code) && isValidEan8(code)) {
+    chosenFormat = 'EAN8';
+  } else if (/^\d{7}$/.test(code)) {
+    code += calcEan8Check(code);
+    chosenFormat = 'EAN8';
+  }
+
+  // UPC-A valide : mêmes barres en EAN-13 (0 + 12 chiffres), pour un alignement identique
+  if (/^\d{12}$/.test(codeStr) && isValidEan13('0' + codeStr)) {
+    code = '0' + codeStr;
+    chosenFormat = 'EAN13';
   }
 
   try {
@@ -1546,37 +1728,30 @@ function bindDesignationAutoSave(tdDes, tdEan) {
 }
 
 function handleLiveEanChange(tdEan, tdBarcode, tdDes, barHeight) {
-  const rawInput = cleanCode(tdEan.textContent.replace(/[\r\n]+/g, ''));
+  const raw = cleanCode(tdEan.textContent.replace(/[\r\n]+/g, ''));
   const svg = tdBarcode.querySelector('svg');
-  tdEan.dataset.ean = rawInput;
+  tdEan.dataset.ean = raw;
 
   const origCode = cleanCode(tdEan.dataset.originalCode || '');
   const origInput = cleanCode(tdEan.dataset.inputCode || '');
   const origDes = tdDes.dataset.originalDes || '';
-  const isExact = tdEan.dataset.exact === 'true';
 
-  if (!rawInput) {
+  if (!raw) {
     clearBarcodeSvg(svg);
     tdDes.textContent = '';
     tdEan.dataset.code = '';
     return;
   }
 
-  if (isExact) {
-    if (!/^[0-9]{1,64}$/.test(rawInput)) {
+  if (tdEan.dataset.exact === 'true') {
+    if (!/^[0-9]{1,64}$/.test(raw)) {
       clearBarcodeSvg(svg); tdEan.dataset.code = ''; tdDes.textContent = ''; return;
     }
-    const res = renderBarcodeToSvg(svg, rawInput, barHeight, true, false, true);
-    tdEan.dataset.code = res.finalCode || rawInput;
-    const key = findCatalogCode(rawInput);
-    tdDes.textContent = catalog[rawInput] || (key ? catalog[key] : '') || (rawInput === origCode ? origDes : '');
+    const res = renderBarcodeToSvg(svg, raw, barHeight, true, false, true);
+    tdEan.dataset.code = res.finalCode || raw;
+    const key = findCatalogCode(raw);
+    tdDes.textContent = catalog[raw] || (key ? catalog[key] : '') || (raw === origCode ? origDes : '');
     return;
-  }
-
-  // Normalisation live : 11 chiffres sans 0 -> UPC-A avec 0
-  let raw = rawInput;
-  if (/^\d{11}$/.test(raw) && !raw.startsWith('0')) {
-    raw = '0' + raw;
   }
 
   if (raw === origCode || raw === origInput) {
@@ -1597,11 +1772,10 @@ function handleLiveEanChange(tdEan, tdBarcode, tdDes, barHeight) {
 
   const isCompleteValidEan =
     (/^\d{13}$/.test(raw) && isValidEan13(raw)) ||
-    (/^\d{12}$/.test(raw) && raw.startsWith('0') && isValidEan13('0' + raw)) ||
     (/^\d{8}$/.test(raw) && isValidEan8(raw));
 
   if (isCompleteValidEan) {
-    const res = renderBarcodeToSvg(svg, raw, barHeight, true, true);
+    const res = renderBarcodeToSvg(svg, raw, barHeight, true, false);
     tdEan.dataset.code = res.finalCode || raw;
     const found = findCatalogCode(raw);
     tdDes.textContent = (found && catalog[found]) ? catalog[found] : '';
@@ -1633,19 +1807,8 @@ function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
   });
 
   tdEan.addEventListener('blur', () => {
-    let raw = cleanCode(tdEan.textContent.replace(/[\r\n]+/g, ''));
-
-    if (tdEan.dataset.exact !== 'true') {
-      if (/^\d{11}$/.test(raw) && !raw.startsWith('0')) {
-        raw = '0' + raw;
-      }
-      if (/^\d{12}$/.test(raw) && raw.startsWith('0') && !isValidEan13('0' + raw)) {
-        raw = raw.slice(0, 11) + calcEan13Check('0' + raw.slice(0, 11));
-      }
-    }
-
+    const raw = cleanCode(tdEan.textContent.replace(/[\r\n]+/g, ''));
     tdEan.textContent = raw;
-    tdEan.dataset.ean = raw;
     handleLiveEanChange(tdEan, tdBarcode, tdDes, barHeight);
 
     if (!raw) return;
@@ -1653,7 +1816,6 @@ function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
     const curDes = tdDes.textContent.trim();
     const isCompleteValidEan =
       (/^\d{13}$/.test(raw) && isValidEan13(raw)) ||
-      (/^\d{12}$/.test(raw) && raw.startsWith('0') && isValidEan13('0' + raw)) ||
       (/^\d{8}$/.test(raw) && isValidEan8(raw));
 
     if (curDes && isCompleteValidEan && !catalog[raw]) {
@@ -1676,6 +1838,7 @@ function parseInventoryInput(raw) {
   );
   lines.forEach((line, index) => {
     const isExcelRow = line.includes('\t');
+    // Keep tab-separated cells intact and normalize spacing only in manual rows.
     const text = (isExcelRow ? line : line.replace(manualInventorySpacing, ' ')).trim();
     if (!text) return;
     if (isExcelRow) {
@@ -1689,10 +1852,11 @@ function parseInventoryInput(raw) {
     const match = inventoryLinePattern.exec(text);
     if (match) {
       rows.push({inputCode: match[1], inputDes: '', qte: match[2] ?? '',
-                 qteCtrl: '', exactDigits: false});
+                 qteCtrl: '', exactDigits: true});
       return;
     }
 
+    // Preserve single-cell input such as Excel's 037000828426.0.
     if (!/\s/.test(text)) {
       rows.push({inputCode: cleanCode(text), inputDes: '', qte: '',
                  qteCtrl: '', exactDigits: false});
@@ -1776,7 +1940,6 @@ function generateAll() {
     const isKnown = (displayCode in catalog);
     const isFullValid =
       (/^\d{13}$/.test(displayCode) && isValidEan13(displayCode)) ||
-      (/^\d{12}$/.test(displayCode) && displayCode.startsWith('0') && isValidEan13('0' + displayCode)) ||
       (/^\d{8}$/.test(displayCode) && isValidEan8(displayCode)) ||
       /^\d{12}$/.test(displayCode);
 
@@ -1888,7 +2051,7 @@ async function exportToExcel() {
         margins: { left: 0.3, right: 0.3, top: 0.3, bottom: 0.3, header: 0, footer: 0 }
       }
     });
-    const widths = [18, 28, 40, 9, 10, 8, 13, 15, 16];
+    const widths = [18, 28, 40, 14, 14, 8, 18, 15, 16];
     ws.columns = widths.map(width => ({ width }));
 
     ws.addRow(['EAN', 'BALISAGE', 'DESIGNATION', 'RANGEMENT DES ARTICLES', '', 'QTE', 'QTE CONTROLEE', 'SCANNING', 'CONTROLE SCANNING']);
@@ -1960,6 +2123,9 @@ loadLocal();
 initFirestoreSync();
 </script>
 <script>
+
+</script>
+<script>
 (()=>{const editor=document.getElementById('codesInput'), gutter=document.getElementById('lineNumbers');function sync(){gutter.style.transform='translateY('+(-editor.scrollTop)+'px)';}function update(){gutter.textContent=editor.value.split('\n').map((_,i)=>i+1).join('\n');sync();}editor.addEventListener('input',update);editor.addEventListener('scroll',sync);update();})();
 </script>
 <script>
@@ -2029,6 +2195,7 @@ initFirestoreSync();
         receipt.textContent = lines.length + ' code(s) reçu(s) du téléphone. Cliquez sur « Générer le tableau ».';
         qr.replaceChildren();
         setStatus(lines.length + ' code(s) ajouté(s) à la liste.', 'ok');
+        // Confirm only after insertion in the textarea, never merely after upload.
         try {
           await ref.update({state:'received'});
           if (active === session) { dialog.close(); editor.focus(); }
