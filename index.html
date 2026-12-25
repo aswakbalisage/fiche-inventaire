@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script type="text/javascript" nonce="10a015f29e874263b04898dfc10" src="//local.adguard.org?ts=1798128783243&amp;type=content-script&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_00000000690c9210ab45542f2d5f0d3f%26fn%3Dinventaire-pro-v6.html%26cd%3Dattachment%26ts%3D499481%26p%3Dfs%26cid%3D1%26sig%3D8424ecffc083c5c4c637a60604fc9aa360e74ca3551c1260a114e1196a3b04a1%26v%3D0&amp;app=msedge.exe&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-push&amp;st-loc&amp;st-dnt&amp;st-1pcttl=4320"></script><script type="text/javascript" nonce="10a015f29e874263b04898dfc10" src="//local.adguard.org?ts=1798128783243&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;ust=Y2hhdGdwdC5jb20AEp8CkXGVlfiBy2ux9BBAoz8fA77jkjqpWnXDIW9G2hE.HDOeN-X3fOo18DTxZL5vXA&amp;type=user-script"></script><link rel="icon" href="data:,">
+<link rel="icon" href="data:,">
 <title>Fiche d’Inventaire</title>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -344,7 +344,26 @@ body{padding:0 24px 40px;background:var(--bg)}
  #inventoryTable thead th { background: #edf2f8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
-</head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+.mobile-actions{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 10px}
+.mobile-actions button{background:#0b766e;color:#fff;border:0;min-height:38px;padding:9px 13px;box-shadow:0 3px 8px #0b766e25}
+.mobile-actions button:hover{background:#095b55}
+.mobile-actions label{font-weight:600;font-size:12px;color:#475569;display:flex;align-items:center;gap:6px;margin:0}
+#mobileReceipt{font-size:12px;color:#08724d;margin:5px 0 0;min-height:0}
+#mobileReceipt:empty{display:none}
+#receiveDialog{width:min(440px,calc(100% - 24px));border:0;border-radius:18px;padding:22px;box-shadow:0 24px 80px #0f172a40;color:#172033}
+#receiveDialog::backdrop{background:#0f172a80}
+.receive-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.receive-head h2{font-size:19px;margin:0}.receive-close{background:#edf2f8;color:#334155;border:0;padding:8px 13px}
+.receive-help{color:#64748b;font-size:14px;line-height:1.5}
+#receiveQR{display:grid;place-items:center;min-height:228px;background:#fff;padding:12px;border:1px solid #e2e8f0;border-radius:12px;margin:12px 0}
+#receiveQR img,#receiveQR canvas{max-width:100%;height:auto}
+#receiveStatus{font-size:14px;line-height:1.45;min-height:40px;color:#475569}
+#receiveStatus.ok{color:#08724d}#receiveStatus.err{color:#b42335}
+#receiveRenew{background:#3159d9;color:#fff;width:100%}
+@media print{.mobile-actions,#mobileReceipt,#receiveDialog{display:none!important}}
+</style></head>
 <body>
 
 <div class="container">
@@ -366,8 +385,12 @@ body{padding:0 24px 40px;background:var(--bg)}
   <section class="card no-print"><h3 class="section-title">Préparer une fiche</h3><p class="section-note">Saisissez vos références ou collez directement les données depuis Excel.</p>
     <div class="controls">
       <div class="field">
-        <label for="codesInput">Collez les codes EAN (un par ligne, ou depuis Excel : EAN / DESIGNATION / QTE / QTE CONTROLEE) :</label>
-        <div class="numbered-editor"><div class="line-gutter" aria-hidden="true"><div id="lineNumbers">1</div></div><textarea wrap="off" id="codesInput" placeholder="Exemple :&#10;037000808190&#10;6111242912434&#10;8700216684774"></textarea></div>
+        <div class="mobile-actions">
+          <button id="receiveMobileBtn" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 17h6M12 6v8m-3-3 3 3 3-3"/></svg> Recevoir du mobile</button>
+          <label title="Option facultative : ne pas normaliser le code affiché lors de la génération."><input type="checkbox" id="keepExactCodes"> Afficher le code exact (optionnel)</label>
+        </div>
+        <label for="codesInput">Saisissez un EAN par ligne avec sa quantité facultative, ou collez depuis Excel : EAN / DESIGNATION / QTE / QTE CONTROLEE.</label>
+        <div class="numbered-editor"><div class="line-gutter" aria-hidden="true"><div id="lineNumbers">1</div></div><textarea wrap="off" id="codesInput" placeholder="Exemple :&#10;037000828426 40&#10;4015400439110 25&#10;4902430838559"></textarea></div><p id="mobileReceipt" role="status" aria-live="polite"></p><p id="inputError" role="alert" hidden></p>
       </div>
 
     </div>
@@ -430,14 +453,14 @@ body{padding:0 24px 40px;background:var(--bg)}
     <table id="inventoryTable">
       <thead>
         <tr>
-          <th rowspan="2" style="width: 10%;">EAN</th>
-          <th rowspan="2" style="width: 13%;">BALISAGE</th>
+          <th rowspan="2" style="width: 12%;">EAN</th>
+          <th rowspan="2" style="width: 18%;">BALISAGE</th>
           <th rowspan="2" style="width: 25.5%;">DESIGNATION</th>
           <th colspan="2" style="width: 11.5%;">RANGEMENT DES ARTICLES</th>
           <th rowspan="2" style="width: 5.5%;">QTE</th>
-          <th rowspan="2" style="width: 7%;">QTE CONTROLEE</th>
-          <th rowspan="2" style="width: 7%;">SCANNING</th>
-          <th rowspan="2" style="width: 7%;">CONTROLE SCANNING</th>
+          <th rowspan="2" style="width: 7.5%;">QTE CONTROLEE</th>
+          <th rowspan="2" style="width: 10%;">SCANNING</th>
+          <th rowspan="2" style="width: 10%;">CONTROLE SCANNING</th>
         </tr>
         <tr>
           <th class="sub-header" style="width: 5.75%;">N° CARTON</th>
@@ -450,6 +473,13 @@ body{padding:0 24px 40px;background:var(--bg)}
 
 </div>
 
+<dialog id="receiveDialog" class="no-print" aria-labelledby="receiveTitle">
+  <div class="receive-head"><h2 id="receiveTitle">Recevoir les codes</h2><button id="receiveClose" type="button" class="receive-close" aria-label="Fermer">Fermer</button></div>
+  <p class="receive-help">Sur le téléphone, ouvrez Inventaire Scanner, appuyez sur « Envoyer vers le site » et scannez ce QR code.</p>
+  <div id="receiveQR" aria-label="QR code de la session"></div>
+  <p id="receiveStatus" role="status" aria-live="polite">Connexion au Cloud…</p>
+  <button id="receiveRenew" type="button">Nouveau QR code</button>
+</dialog>
 <script>
 /* =========================================================
    1. CONFIGURATION FIREBASE & PDF.js
@@ -1374,7 +1404,7 @@ function clearBarcodeSvg(svg) {
   svg.style.display = 'inline-block';
 }
 
-function renderBarcodeToSvg(svg, rawCode, barHeight, showText, allow12Auto = true) {
+function renderBarcodeToSvg(svg, rawCode, barHeight, showText, allow12Auto = true, exact = false) {
   while (svg.firstChild) svg.removeChild(svg.firstChild);
   const codeStr = cleanCode(rawCode);
   if (!codeStr) {
@@ -1383,7 +1413,12 @@ function renderBarcodeToSvg(svg, rawCode, barHeight, showText, allow12Auto = tru
   }
 
   let code = codeStr, chosenFormat = 'CODE128';
-  if (/^\d{12}$/.test(code) && allow12Auto) {
+  if (exact) {
+    if (isValidEan13(code)) chosenFormat = 'EAN13';
+    else if (isValidEan8(code)) chosenFormat = 'EAN8';
+    else if (/^\d{12}$/.test(code) && isValidEan13('0' + code)) chosenFormat = 'UPC';
+    // Ambiguous or non-GTIN numeric data: CODE128 preserves every digit.
+  } else if (/^\d{12}$/.test(code) && allow12Auto) {
     code += calcEan13Check(code);
     chosenFormat = 'EAN13';
   } else if (/^\d{13}$/.test(code)) {
@@ -1436,6 +1471,11 @@ function clearAll() {
   document.getElementById('codesInput').dispatchEvent(new Event('input'));
   document.getElementById('tableBody').innerHTML = '';
   document.getElementById('stats').textContent = '';
+  document.getElementById('keepExactCodes').checked = false;
+  document.getElementById('mobileReceipt').textContent = '';
+  const inputError = document.getElementById('inputError');
+  inputError.hidden = true;
+  inputError.textContent = '';
 }
 
 function bindDesignationAutoSave(tdDes, tdEan) {
@@ -1469,6 +1509,17 @@ function handleLiveEanChange(tdEan, tdBarcode, tdDes, barHeight) {
     clearBarcodeSvg(svg);
     tdDes.textContent = '';
     tdEan.dataset.code = '';
+    return;
+  }
+
+  if (tdEan.dataset.exact === 'true') {
+    if (!/^[0-9]{1,64}$/.test(raw)) {
+      clearBarcodeSvg(svg); tdEan.dataset.code = ''; tdDes.textContent = ''; return;
+    }
+    const res = renderBarcodeToSvg(svg, raw, barHeight, true, false, true);
+    tdEan.dataset.code = res.finalCode || raw;
+    const key = findCatalogCode(raw);
+    tdDes.textContent = catalog[raw] || (key ? catalog[key] : '') || (raw === origCode ? origDes : '');
     return;
   }
 
@@ -1546,34 +1597,80 @@ function bindEanEdit(tdEan, tdBarcode, tdDes, barHeight) {
   });
 }
 
+const inventoryLinePattern = /^([0-9]{1,64})(?: ([0-9]+))?$/;
+const manualInventorySpacing = /[\s\p{Bidi_Control}\u200B\u2060]+/gu;
+
+function parseInventoryInput(raw) {
+  const rows = [];
+  const lines = raw.split(/\r\n?|\n/).flatMap(line =>
+    line.includes('\t') ? [line] : line.split(/[\u2028\u2029]/)
+  );
+  lines.forEach((line, index) => {
+    const isExcelRow = line.includes('\t');
+    // Keep tab-separated cells intact and normalize spacing only in manual rows.
+    const text = (isExcelRow ? line : line.replace(manualInventorySpacing, ' ')).trim();
+    if (!text) return;
+    if (isExcelRow) {
+      const [code, designation = '', quantity = '', controlled = ''] = line.split('\t');
+      const inputCode = cleanCode(code);
+      rows.push({inputCode, inputDes: designation.trim(), qte: quantity.trim(),
+                 qteCtrl: controlled.trim(), exactDigits: false});
+      return;
+    }
+
+    const match = inventoryLinePattern.exec(text);
+    if (match) {
+      rows.push({inputCode: match[1], inputDes: '', qte: match[2] ?? '',
+                 qteCtrl: '', exactDigits: true});
+      return;
+    }
+
+    // Preserve single-cell input such as Excel's 037000828426.0.
+    if (!/\s/.test(text)) {
+      rows.push({inputCode: cleanCode(text), inputDes: '', qte: '',
+                 qteCtrl: '', exactDigits: false});
+      return;
+    }
+    throw new Error('Ligne ' + (index + 1) + ' : saisissez un EAN suivi, si nécessaire, d’un espace et d’une quantité entière positive ou nulle.');
+  });
+  return rows;
+}
+
 function generateAll() {
   const raw = document.getElementById('codesInput').value;
+  const keepExact = document.getElementById('keepExactCodes').checked;
+  const inputError = document.getElementById('inputError');
+  let rows;
+  try {
+    rows = parseInventoryInput(raw);
+    inputError.textContent = '';
+    inputError.hidden = true;
+  } catch (error) {
+    inputError.textContent = error.message;
+    inputError.hidden = false;
+    return;
+  }
   const showText = true;
   const barHeight = parseInt(document.getElementById('barHeight').value, 10) || 42;
 
   const rowH = Math.max(68, barHeight + 34);
   document.documentElement.style.setProperty('--row-h', rowH + 'px');
 
-  const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
   const tbody = document.getElementById('tableBody');
   tbody.innerHTML = '';
   let successCount = 0;
 
-  lines.forEach(line => {
-    const cols = line.split('\t');
-    let inputCode = cleanCode(cols[0]);
-    inputCode = repairCodeForDisplay(inputCode);
-    let inputDes = (cols[1] || '').trim();
-    const qte = (cols[2] || '').trim();
-    const qteCtrl = (cols[3] || '').trim();
+  rows.forEach(({inputCode, inputDes, qte, qteCtrl, exactDigits}) => {
+    const exact = keepExact || exactDigits;
+    if (!exact) inputCode = repairCodeForDisplay(inputCode);
     if (!inputCode) return;
 
-    const matchedKey = findCatalogCode(inputCode);
+    const matchedKey = (exact ? (findCatalogCode(inputCode) || findCatalogCode(repairCodeForDisplay(inputCode))) : findCatalogCode(inputCode));
     let designation = inputDes || (matchedKey ? catalog[matchedKey] : '') || '';
 
     let displayCode = inputCode;
 
-    if (designation) {
+    if (!exact && designation) {
       const linked = getLinkedCodes(designation);
       if (linked.length > 0) {
         const newest = linked[linked.length - 1];
@@ -1597,6 +1694,7 @@ function generateAll() {
     tdEan.dataset.ean = displayCode;
     tdEan.dataset.originalCode = displayCode;
     tdEan.dataset.inputCode = inputCode;
+    tdEan.dataset.exact = String(exact);
     if (displayCode !== inputCode) {
       tdEan.title = 'Code initial : ' + inputCode;
     }
@@ -1614,8 +1712,8 @@ function generateAll() {
       (/^\d{8}$/.test(displayCode) && isValidEan8(displayCode)) ||
       /^\d{12}$/.test(displayCode);
 
-    if (isKnown || isFullValid) {
-      const res = renderBarcodeToSvg(svg, displayCode, barHeight, showText, true);
+    if ((exact && /^[0-9]{1,64}$/.test(displayCode)) || (!exact && (isKnown || isFullValid))) {
+      const res = renderBarcodeToSvg(svg, displayCode, barHeight, showText, !exact, exact);
       tdEan.dataset.code = res.finalCode || displayCode;
       if (res.rendered) successCount++;
     } else {
@@ -1746,5 +1844,94 @@ initFirestoreSync();
 </script>
 <script>
 (()=>{const editor=document.getElementById('codesInput'), gutter=document.getElementById('lineNumbers');function sync(){gutter.style.transform='translateY('+(-editor.scrollTop)+'px)';}function update(){gutter.textContent=editor.value.split('\n').map((_,i)=>i+1).join('\n');sync();}editor.addEventListener('input',update);editor.addEventListener('scroll',sync);update();})();
-</script></body>
+</script>
+<script>
+(() => {
+  'use strict';
+  const dialog = document.getElementById('receiveDialog');
+  const qr = document.getElementById('receiveQR');
+  const status = document.getElementById('receiveStatus');
+  const btn = document.getElementById('receiveMobileBtn');
+  const renew = document.getElementById('receiveRenew');
+  const receipt = document.getElementById('mobileReceipt');
+  const editor = document.getElementById('codesInput');
+  let active = null, epoch = 0;
+  function setStatus(message, type = '') { status.textContent = message; status.className = type; }
+  function token() { return Array.from(crypto.getRandomValues(new Uint8Array(24)), n => n.toString(16).padStart(2,'0')).join(''); }
+  function stop(deleteDoc = true) {
+    epoch++;
+    const old = active; active = null;
+    if (!old) return;
+    old.unsubscribe?.(); clearInterval(old.timer);
+    if (deleteDoc && !old.applied) old.ref.delete().catch(() => {});
+  }
+  function validPayload(payload) {
+    if (typeof payload !== 'string' || payload.length > 65000) return null;
+    const lines = payload.split('\n');
+    if (!lines.length || lines.length > 1000 || lines.some(line => !inventoryLinePattern.test(line) || line.includes('\r'))) return null;
+    return lines;
+  }
+  async function createSession() {
+    stop(); const run = epoch; qr.replaceChildren(); renew.disabled = true;
+    setStatus('Connexion au Cloud…');
+    try {
+      if (typeof QRCode !== 'function') throw new Error('Bibliothèque QR indisponible. Vérifiez Internet.');
+      if (!auth.currentUser) throw new Error('Connexion Cloud en cours. Réessayez dans quelques secondes.');
+      const id = token(), ref = db.collection('mobileTransfers').doc(id);
+      const expires = Date.now() + 10 * 60 * 1000;
+      let abandoned = false, timeoutId;
+      const write = ref.set({ownerUid: auth.currentUser.uid, state: 'waiting', expiresAt: firebase.firestore.Timestamp.fromMillis(expires), createdAt: firebase.firestore.FieldValue.serverTimestamp()}).then(() => {
+        if (abandoned || run !== epoch) ref.delete().catch(() => {});
+      });
+      try {
+        await Promise.race([write, new Promise((_,reject) => {
+          timeoutId = setTimeout(() => { abandoned = true; reject(new Error('Délai de connexion dépassé. Vérifiez Internet.')); }, 12000);
+        })]);
+      } finally { clearTimeout(timeoutId); }
+      if (run !== epoch || !dialog.open) { ref.delete().catch(() => {}); return; }
+      const session = {ref, id, expires, applied: false}; active = session;
+      new QRCode(qr, {text: 'inventaire-scanner:v1:' + id, width: 208, height: 208, correctLevel: QRCode.CorrectLevel.M});
+      function tick() {
+        if (active !== session || session.applied) return;
+        const seconds = Math.max(0, Math.ceil((expires - Date.now()) / 1000));
+        if (!seconds) { stop(); qr.replaceChildren(); setStatus('QR expiré. Créez un nouveau QR code.', 'err'); return; }
+        setStatus('En attente du téléphone · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0'));
+      }
+      tick(); session.timer = setInterval(tick,1000);
+      session.unsubscribe = ref.onSnapshot({includeMetadataChanges:true}, async snapshot => {
+        if (active !== session || session.applied || !snapshot.exists || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+        const data = snapshot.data();
+        if (data.state !== 'sent') return;
+        const lines = validPayload(data.payload);
+        if (!lines) { stop(); setStatus('Liste invalide : vérifiez les codes et les quantités, puis créez un nouveau QR code.', 'err'); qr.replaceChildren(); return; }
+        session.applied = true;
+        clearInterval(session.timer); session.unsubscribe?.();
+        const previous = editor.value;
+        editor.value = previous.trim() ? previous.replace(/[\r\n]+$/, '') + '\n' + lines.join('\n') : lines.join('\n');
+        editor.dispatchEvent(new Event('input', {bubbles:true}));
+        receipt.textContent = lines.length + ' code(s) reçu(s) du téléphone. Cliquez sur « Générer le tableau ».';
+        qr.replaceChildren();
+        setStatus(lines.length + ' code(s) ajouté(s) à la liste.', 'ok');
+        // Confirm only after insertion in the textarea, never merely after upload.
+        try {
+          await ref.update({state:'received'});
+          if (active === session) { dialog.close(); editor.focus(); }
+        } catch (_) {
+          if (active === session) setStatus('Codes ajoutés, mais confirmation Cloud impossible. Ne renvoyez pas la même liste.', 'err');
+        }
+      }, err => {
+        if(active !== session) return;
+        stop(); qr.replaceChildren(); setStatus('Réception indisponible : ' + (err.code || 'connexion'), 'err');
+      });
+    } catch (e) {
+      if (run === epoch) setStatus('Impossible de créer le QR : ' + (e.code || e.message || 'connexion'), 'err');
+    } finally { renew.disabled = false; }
+  }
+  btn.addEventListener('click', () => { if(!dialog.open) dialog.showModal(); createSession(); });
+  renew.addEventListener('click', createSession);
+  document.getElementById('receiveClose').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => stop());
+})();
+</script>
+</body>
 </html>
