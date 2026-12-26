@@ -8,6 +8,8 @@
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -302,8 +304,7 @@ body{padding:0 24px 40px;background:var(--bg)}
 .container{max-width:1600px;gap:22px}
 .app-header{margin:0 -24px;padding:18px 32px;border-radius:0;background:#14233e;box-shadow:none}
 .brand-icon{background:#3159d9;width:46px;height:46px;border-radius:12px}.brand h1{font-size:21px}.brand p{font-size:12px;color:#b6c3d8}
-.page-intro{display:flex;justify-content:space-between;align-items:end;gap:12px;padding-top:8px}.page-intro h2{font-size:28px;letter-spacing:-.8px;margin:5px 0}.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.5px;color:#3159d9}.page-intro p,.section-note{color:#64748b;font-size:13px;margin:4px 0}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.metric{background:white;border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center}.metric-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;background:#edf2ff;color:#3159d9;border-radius:12px}.metric:nth-child(4) .metric-icon{background:#e8f7f0;color:#07825c}.metric small{display:block;color:#64748b;font-size:12px;font-weight:600}.metric strong{display:block;font-size:26px;letter-spacing:-.6px;margin-top:4px}.card{padding:24px;box-shadow:none}.section-title{font-size:17px;font-weight:750;margin:0 0 5px}.controls{grid-template-columns:minmax(0,3fr) minmax(160px,1fr);margin-top:20px;gap:24px}textarea{height:116px;background:#f8faff;padding:14px}input[type=number]{height:42px}button{min-height:42px;padding:10px 16px;border-radius:9px;gap:8px}.toolbar{gap:10px}.btn-excel,.btn-print,.btn-base{background:white;color:#334155;border:1px solid #dbe3ef;box-shadow:none}.btn-excel:hover,.btn-print:hover,.btn-base:hover{background:#edf2ff;color:#2446b8}.btn-clear{margin-left:auto}.table-card{padding:0;box-shadow:none;overflow:auto}.table-heading{padding:20px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}.table-card th{background:#edf2f8;color:#344563;border-color:#dce4ef;font-size:11px;padding:12px 5px}.table-card td{border-color:#e4eaf2}.table-card td.designation-cell{text-align:left;padding-left:12px}.table-card tbody tr:nth-child(even){background:#f8faff}.table-card tbody tr:hover{background:#eef4ff}.stats-bar{padding:0;font-size:12px}.stats-bar span:empty{display:none
-}.empty-hint{padding:30px;text-align:center;color:#64748b;font-size:13px}.table-card:has(#tableBody tr) .empty-hint{display:none}#basePanel{background:#f7f9ff;border-color:#dce5f8}.panel-title{color:#243d81}svg.ui-icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.metric-icon svg,.brand-icon svg{width:24px;height:24px}
+.page-intro{display:flex;justify-content:space-between;align-items:end;gap:12px;padding-top:8px}.page-intro h2{font-size:28px;letter-spacing:-.8px;margin:5px 0}.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.5px;color:#3159d9}.page-intro p,.section-note{color:#64748b;font-size:13px;margin:4px 0}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.metric{background:white;border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center}.metric-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;background:#edf2ff;color:#3159d9;border-radius:12px}.metric:nth-child(4) .metric-icon{background:#e8f7f0;color:#07825c}.metric small{display:block;color:#64748b;font-size:12px;font-weight:600}.metric strong{display:block;font-size:26px;letter-spacing:-.6px;margin-top:4px}.card{padding:24px;box-shadow:none}.section-title{font-size:17px;font-weight:750;margin:0 0 5px}.controls{grid-template-columns:minmax(0,3fr) minmax(160px,1fr);margin-top:20px;gap:24px}textarea{height:116px;background:#f8faff;padding:14px}input[type=number]{height:42px}button{min-height:42px;padding:10px 16px;border-radius:9px;gap:8px}.toolbar{gap:10px}.btn-excel,.btn-print,.btn-base{background:white;color:#334155;border:1px solid #dbe3ef;box-shadow:none}.btn-excel:hover,.btn-print:hover,.btn-base:hover{background:#edf2ff;color:#2446b8}.btn-clear{margin-left:auto}.table-card{padding:0;box-shadow:none;overflow:auto}.table-heading{padding:20px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}.table-card th{background:#edf2f8;color:#344563;border-color:#dce4ef;font-size:11px;padding:12px 5px}.table-card td{border-color:#e4eaf2}.table-card td.designation-cell{text-align:left;padding-left:12px}.table-card tbody tr:nth-child(even){background:#f8faff}.table-card tbody tr:hover{background:#eef4ff}.stats-bar{padding:0;font-size:12px}.stats-bar span:empty{display:none}.empty-hint{padding:30px;text-align:center;color:#64748b;font-size:13px}.table-card:has(#tableBody tr) .empty-hint{display:none}#basePanel{background:#f7f9ff;border-color:#dce5f8}.panel-title{color:#243d81}svg.ui-icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.metric-icon svg,.brand-icon svg{width:24px;height:24px}
 @media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:1fr}.app-header{padding:16px 24px}.brand p{display:none}.btn-clear{margin-left:0}}
 @media(max-width:480px){body{padding:0 12px 24px}.app-header{margin:0 -12px;padding:14px}.metric{padding:12px;gap:8px}.metric-icon{width:32px;height:32px}.metric strong{font-size:22px}.card{padding:16px}.page-intro h2{font-size:24px}.toolbar button{flex:1;justify-content:center}.header-badges{gap:5px}}
 }
@@ -365,7 +366,33 @@ body{padding:0 24px 40px;background:var(--bg)}
 #receiveStatus.ok{color:#08724d}#receiveStatus.err{color:#b42335}
 #receiveRenew{background:#3159d9;color:#fff;width:100%}
 @media print{.mobile-actions,#mobileReceipt,#receiveDialog{display:none!important}}
-</style></head>
+</style><style>
+/* ===== RÉGLAGES IMPRESSION : modifiez ici ===== */
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  /* largeur des colonnes (total = 100%) */
+  #inventoryTable thead tr:first-child th:nth-child(1) { width: 12% !important; }   /* EAN */
+  #inventoryTable thead tr:first-child th:nth-child(2) { width: 16% !important; }   /* BALISAGE */
+  #inventoryTable thead tr:first-child th:nth-child(3) { width: 28% !important; }   /* DESIGNATION */
+  #inventoryTable thead tr:first-child th:nth-child(4) { width: 14% !important; }   /* CARTON + PALETTE */
+  #inventoryTable thead tr:first-child th:nth-child(5) { width: 7% !important; }  /* QTE */
+  #inventoryTable thead tr:first-child th:nth-child(6) { width: 9% !important; }  /* QTE CONTROLEE */
+  #inventoryTable thead tr:first-child th:nth-child(7) { width: 7% !important; }   /* SCANNING */
+  #inventoryTable thead tr:first-child th:nth-child(8) { width: 7% !important; }   /* CONTROLE SCANNING */
+  /* titres CARTON / PALETTE sur une seule ligne */
+  #inventoryTable thead tr:first-child th:nth-child(4),
+  #inventoryTable thead th.sub-header { white-space: nowrap !important; font-size: 10px !important; letter-spacing: 0 !important; padding-left: 1px !important; padding-right: 1px !important; }
+  #inventoryTable thead tr:first-child th:nth-child(6) { white-space: nowrap !important; font-size: 10px !important; padding-left: 1px !important; padding-right: 1px !important; }
+  /* hauteur des lignes */
+  #inventoryTable tbody td { height: 20mm !important; }
+  /* taille du texte */
+  #inventoryTable th:not(.sub-header):not([colspan]) { font-size: 11px !important; }
+  #inventoryTable td.ean-cell { font-size: 11.5px !important; }
+  #inventoryTable td.designation-cell { font-size: 12px !important; }
+  #inventoryTable td.qte-cell, #inventoryTable td.palette-cell { font-size: 22px !important; }
+}
+</style>
+</head>
 <body>
 
 <div class="container">
@@ -378,7 +405,7 @@ body{padding:0 24px 40px;background:var(--bg)}
         <p>Gestion des codes-barres EAN, import Excel / PDF / Image & synchronisation Cloud automatique</p>
       </div>
     </div>
-    <div class="header-badges"><div class="barcode-setting"><label for="barHeight">Hauteur code-barres</label><input type="number" id="barHeight" value="42" min="20" max="100"><span>px</span></div>
+    <div class="header-badges"><div class="barcode-setting"><label for="barHeight">Hauteur code-barres</label><input type="number" id="barHeight" value="47" min="20" max="100"><span>px</span></div>
       <span class="pill" id="baseCount">0 produit(s) en base</span>
       <span id="cloudStatus" class="cloud-badge cloud-wait">☁️ Sync auto...</span>
     </div>
@@ -389,7 +416,6 @@ body{padding:0 24px 40px;background:var(--bg)}
       <div class="field">
         <div class="mobile-actions">
           <button id="receiveMobileBtn" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 17h6M12 6v8m-3-3 3 3 3-3"/></svg> Recevoir du mobile</button>
-          <label title="Option facultative : ne pas normaliser le code affiché lors de la génération."><input type="checkbox" id="keepExactCodes"> Afficher le code exact (optionnel)</label>
         </div>
         <label for="codesInput">Saisissez un EAN par ligne avec sa quantité facultative, ou collez depuis Excel : EAN / DESIGNATION / QTE / QTE CONTROLEE.</label>
         <div class="numbered-editor"><div class="line-gutter" aria-hidden="true"><div id="lineNumbers">1</div></div><textarea wrap="off" id="codesInput" placeholder="Exemple :&#10;037000828426 40&#10;4015400439110 25&#10;4902430838559"></textarea></div><p id="mobileReceipt" role="status" aria-live="polite"></p><p id="inputError" role="alert" hidden></p>
@@ -399,7 +425,7 @@ body{padding:0 24px 40px;background:var(--bg)}
 
     <div class="toolbar action-toolbar" style="margin-top: 14px;">
       <button class="btn-primary" onclick="generateAll()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg> Générer le tableau</button>
-      <button class="btn-excel" onclick="exportToExcel()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Enregistrer Excel</button>
+      <button class="btn-excel" onclick="openSave()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Enregistrer</button>
       <button class="btn-print" onclick="window.print()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6z"/></svg> Imprimer</button>
       <button class="btn-clear" onclick="clearAll()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg> Tout effacer</button>
       <button class="btn-base" onclick="toggleBase()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg> Base produits (Excel / HTML / PDF / Image)</button>
@@ -496,6 +522,20 @@ body{padding:0 24px 40px;background:var(--bg)}
     <p id="adminInfo" style="font-size:12px;color:#64748b"></p>
     <div id="adminList"></div>
   </div>
+</dialog>
+
+<dialog id="saveDialog" class="no-print" style="width:min(380px,calc(100% - 24px));border:0;border-radius:14px;padding:20px">
+  <h3 style="margin-top:0">Enregistrer la fiche</h3>
+  <div id="saveChoice" class="toolbar">
+    <button type="button" class="btn-primary" onclick="chooseFormat('pdf')">PDF</button>
+    <button type="button" class="btn-primary" onclick="chooseFormat('xlsx')">Excel</button>
+  </div>
+  <div id="saveNameStep" hidden>
+    <label for="saveName" style="font-size:13px">Nom du fichier (<span id="saveExt"></span>)</label>
+    <input id="saveName" type="text" style="width:100%;padding:9px;margin:6px 0 12px" onkeydown="if(event.key==='Enter') confirmSave()">
+    <button type="button" class="btn-primary" onclick="confirmSave()">Enregistrer</button>
+  </div>
+  <button type="button" style="margin-top:12px" onclick="document.getElementById('saveDialog').close()">Annuler</button>
 </dialog>
 
 <dialog id="receiveDialog" class="no-print" aria-labelledby="receiveTitle">
@@ -1605,7 +1645,29 @@ function confirmManualMapping() {
 /* =========================================================
    5. TABLEAU, BARCODES & ÉDITION EN TEMPS RÉEL
    ========================================================= */
+// Chiffres EAN serrés comme sur une étiquette imprimée
+function tightenDigits(svg) {
+  const texts = Array.from(svg.querySelectorAll('text')).filter(t => t.textContent);
+  if (texts.length !== 3) return; // EAN-13 seulement : 1 + 6 + 6 chiffres
+  const widths = Array.from(svg.querySelectorAll('g rect'), r => parseFloat(r.getAttribute('width'))).filter(Boolean);
+  const unit = Math.min(...widths); // largeur d'une barre fine
+  if (!isFinite(unit)) return;
+  texts.forEach((t, i) => {
+    t.style.fontSize = (unit * 11) + 'px';   // taille des chiffres
+    t.setAttribute('y', parseFloat(t.getAttribute('y')) + 2);
+    if (i === 0) {                              // premier chiffre collé aux barres
+      t.setAttribute('x', unit * 11);
+      t.setAttribute('text-anchor', 'end');
+    } else {                                    // 6 chiffres sur toute la demi-largeur
+      t.setAttribute('textLength', unit * 38);
+      t.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
+  });
+}
+
 function centerBarcodeSvg(svg) {
+  // chiffres plus grands = moins d'espace entre les groupes (réglez la taille ici)
+  tightenDigits(svg);
   const w = svg.getAttribute('width') || (svg.width && svg.width.baseVal ? svg.width.baseVal.value : 0);
   const h = svg.getAttribute('height') || (svg.height && svg.height.baseVal ? svg.height.baseVal.value : 0);
   if (w && h) {
@@ -1657,19 +1719,20 @@ function renderBarcodeToSvg(svg, rawCode, barHeight, showText, allow12Auto = tru
   }
 
   // UPC-A valide : mêmes barres en EAN-13 (0 + 12 chiffres), pour un alignement identique
-  if (/^\d{12}$/.test(codeStr) && isValidEan13('0' + codeStr)) {
-    code = '0' + codeStr;
+  // (11 chiffres = UPC-A dont le 0 initial manque)
+  if (/^\d{11,12}$/.test(codeStr) && isValidEan13(codeStr.padStart(13, '0'))) {
+    code = codeStr.padStart(13, '0');
     chosenFormat = 'EAN13';
   }
 
   try {
     JsBarcode(svg, code, {
       format: chosenFormat,
-      width: 1.08,
+      width: 1.25,
       height: barHeight,
       displayValue: showText,
       fontSize: 11,
-      textMargin: 2,
+      textMargin: 0,
       margin: 4,
       background: "transparent"
     });
@@ -1680,7 +1743,7 @@ function renderBarcodeToSvg(svg, rawCode, barHeight, showText, allow12Auto = tru
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       JsBarcode(svg, code, {
         format: 'CODE128',
-        width: 1.08,
+        width: 1.25,
         height: barHeight,
         displayValue: showText,
         fontSize: 11,
@@ -1702,7 +1765,6 @@ function clearAll() {
   document.getElementById('codesInput').dispatchEvent(new Event('input'));
   document.getElementById('tableBody').innerHTML = '';
   document.getElementById('stats').textContent = '';
-  document.getElementById('keepExactCodes').checked = false;
   document.getElementById('mobileReceipt').textContent = '';
   const inputError = document.getElementById('inputError');
   inputError.hidden = true;
@@ -1869,7 +1931,7 @@ function parseInventoryInput(raw) {
 
 function generateAll() {
   const raw = document.getElementById('codesInput').value;
-  const keepExact = document.getElementById('keepExactCodes').checked;
+  const keepExact = false;
   const inputError = document.getElementById('inputError');
   let rows;
   try {
@@ -1882,7 +1944,7 @@ function generateAll() {
     return;
   }
   const showText = true;
-  const barHeight = parseInt(document.getElementById('barHeight').value, 10) || 42;
+  const barHeight = parseInt(document.getElementById('barHeight').value, 10) || 47;
 
   const rowH = Math.max(68, barHeight + 34);
   document.documentElement.style.setProperty('--row-h', rowH + 'px');
@@ -2030,7 +2092,7 @@ function svgToPng(svg) {
   });
 }
 
-async function exportToExcel() {
+async function exportToExcel(fileName) {
   const rows = document.querySelectorAll('#tableBody tr');
   if (!rows.length) {
     alert('Le tableau est vide. Générez d\'abord le tableau.');
@@ -2105,17 +2167,99 @@ async function exportToExcel() {
 
     const buffer = await wb.xlsx.writeBuffer();
     const url = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-    const now = new Date();
-    const date = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Fiche_Inventaire_${date}.xlsx`;
+    a.download = `${fileName || defaultName()}.xlsx`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (err) {
     alert('Erreur export Excel : ' + err.message);
+  }
+}
+
+let saveFormat = 'pdf';
+function defaultName() {
+  const now = new Date();
+  return 'Fiche_Inventaire_' + [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+}
+function openSave() {
+  if (!document.querySelector('#tableBody tr')) return alert('Le tableau est vide. Générez d\'abord le tableau.');
+  document.getElementById('saveChoice').hidden = false;
+  document.getElementById('saveNameStep').hidden = true;
+  document.getElementById('saveDialog').showModal();
+}
+function chooseFormat(format) {
+  saveFormat = format;
+  document.getElementById('saveChoice').hidden = true;
+  document.getElementById('saveNameStep').hidden = false;
+  document.getElementById('saveExt').textContent = '.' + format;
+  const input = document.getElementById('saveName');
+  input.value = defaultName();
+  input.focus();
+  input.select();
+}
+function confirmSave() {
+  // caractères interdits dans un nom de fichier
+  const name = document.getElementById('saveName').value.trim()
+    .replace(/[\\/:*?"<>|]/g, '-').replace(/\.(pdf|xlsx)$/i, '') || defaultName();
+  document.getElementById('saveDialog').close();
+  (saveFormat === 'pdf' ? exportToPdf : exportToExcel)(name);
+}
+
+async function exportToPdf(fileName) {
+  const rows = [...document.querySelectorAll('#tableBody tr')].filter(tr => tr.querySelectorAll('td').length >= 9);
+  if (!rows.length) return alert('Le tableau est vide. Générez d\'abord le tableau.');
+  if (!window.jspdf) return alert('Bibliothèque PDF non chargée (vérifiez la connexion Internet).');
+  try {
+    const images = [];
+    const body = [];
+    for (const tr of rows) {
+      const tds = tr.querySelectorAll('td');
+      const text = i => tds[i].textContent.trim();
+      const svg = tds[1].querySelector('svg');
+      images.push(svg && svg.firstChild && !svg.classList.contains('svg-hidden') ? await svgToPng(svg) : null);
+      body.push([text(0), '', text(2), text(3), text(4), text(5), text(6), text(7), text(8)]);
+    }
+
+    const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const widths = [30, 42, 70, 18, 19, 16, 25, 28, 29]; // total 277 mm
+    const columnStyles = {};
+    widths.forEach((w, i) => columnStyles[i] = { cellWidth: w });
+
+    doc.autoTable({
+      margin: 10,
+      theme: 'grid',
+      rowPageBreak: 'avoid',
+      head: [
+        [
+          { content: 'EAN', rowSpan: 2 }, { content: 'BALISAGE', rowSpan: 2 }, { content: 'DESIGNATION', rowSpan: 2 },
+          { content: 'RANGEMENT DES ARTICLES', colSpan: 2 }, { content: 'QTE', rowSpan: 2 },
+          { content: 'QTE CONTROLEE', rowSpan: 2 }, { content: 'SCANNING', rowSpan: 2 }, { content: 'CONTROLE SCANNING', rowSpan: 2 }
+        ],
+        ['N° CARTON', 'N° PALETTE']
+      ],
+      body,
+      columnStyles,
+      styles: { halign: 'center', valign: 'middle', fontSize: 9, textColor: 0, lineColor: 0, lineWidth: 0.2, cellPadding: 1.5 },
+      headStyles: { fillColor: [238, 242, 250], fontStyle: 'bold', fontSize: 8 },
+      bodyStyles: { minCellHeight: 20, fontStyle: 'bold' },
+      didParseCell: d => {
+        if (d.section === 'body' && (d.column.index === 4 || d.column.index === 5)) d.cell.styles.fontSize = 16;
+      },
+      didDrawCell: d => {
+        const png = d.section === 'body' && d.column.index === 1 && images[d.row.index];
+        if (!png) return;
+        const scale = Math.min((d.cell.width - 3) / png.w, (d.cell.height - 2) / png.h);
+        const w = png.w * scale, h = png.h * scale;
+        doc.addImage(png.data, 'PNG', d.cell.x + (d.cell.width - w) / 2, d.cell.y + (d.cell.height - h) / 2, w, h);
+      }
+    });
+
+    doc.save(`${fileName || defaultName()}.pdf`);
+  } catch (err) {
+    alert('Erreur export PDF : ' + err.message);
   }
 }
 
