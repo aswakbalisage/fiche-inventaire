@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script type="text/javascript" nonce="71fd23b3c67f473bbc54cca419d" src="//local.adguard.org?ts=1798402345251&amp;type=content-script&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_000000000c5491f49d258e977a5d0406%26fn%3Dinventaire-pro-v27.html%26cd%3Dattachment%26ts%3D499556%26p%3Dfs%26cid%3D1%26sig%3D8ac98229e503c141ae5eb30a4703258e12cdca9f8eae6f015b45336a8d5b8bf9%26v%3D0&amp;app=msedge.exe&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-push&amp;st-loc&amp;st-dnt&amp;st-1pcttl=4320"></script><script type="text/javascript" nonce="71fd23b3c67f473bbc54cca419d" src="//local.adguard.org?ts=1798402345251&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;ust=Y2hhdGdwdC5jb20AEp8CkXGVlfiBy2ux9BBAoz8fA77jkjqpWnXDIW9G2hE.gtsXdlyyGa82ZkXBOmZ17w&amp;type=user-script"></script><link rel="icon" href="data:,">
+<script type="text/javascript" nonce="71fd23b3c67f473bbc54cca419d" src="//local.adguard.org?ts=1798402345251&amp;type=content-script&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_000000002f689243a128e2ef3e7af60f%26fn%3Dfiche-inventaire-v29-test.html%26cd%3Dattachment%26ts%3D499557%26p%3Dfs%26cid%3D1%26sig%3D85c9ffacded8f9b797681abc3d3e396006c4ff5eccdc195d25fea09437f72982%26v%3D0&amp;app=msedge.exe&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-push&amp;st-loc&amp;st-dnt&amp;st-1pcttl=4320"></script><script type="text/javascript" nonce="71fd23b3c67f473bbc54cca419d" src="//local.adguard.org?ts=1798402345251&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;ust=Y2hhdGdwdC5jb20AEp8CkXGVlfiBy2ux9BBAoz8fA77jkjqpWnXDIW9G2hE.gtsXdlyyGa82ZkXBOmZ17w&amp;type=user-script"></script><link rel="icon" href="data:,">
 <title>Fiche d’Inventaire</title>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -495,48 +495,88 @@ body{padding:0 20px 32px;background:radial-gradient(ellipse at 90% 0,#dce9ff 0,t
 }
 </style>
 
-</head>
+<style media="screen">:root{--primary:#394ee8;--text:#182039;--line:#dfe3ee}
+body{background:#f3f5fa;padding:0;font:14px system-ui;color:var(--text)}
+.mast,.line,.sheetbar,h2,.formats,.adjust,.adjust div{display:flex;align-items:center;gap:10px}
+.grow{flex:1}
+.mast{background:#131b34;padding:16px 3.3%;color:white;gap:14px}
+.logo{background:#5668ff;border-radius:12px;padding:8px;display:flex}
+.logo svg.ui-icon{width:29px;height:29px}
+h1,h2{margin:0;letter-spacing:-.55px}h1{font-size:20px}.mast small{color:#b4c0dc}
+.container{margin:24px auto;width:93.4%;max-width:1660px;gap:20px}
+.setup{display:grid;grid-template-columns:1.45fr 1fr;gap:20px}
+[hidden]{display:none!important}
+.pane,main.table-card{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 9px #14284c06;min-width:0}
+.pane{padding:18px 22px}
+h2{font-size:17px}
+h2 svg.ui-icon{color:var(--primary);width:21px;height:21px}
+.mast button,.pane button,.sheetbar button{background:white;color:#343c56;border:1px solid var(--line);font-size:13px;min-height:38px;box-shadow:none;padding:8px 13px;justify-content:center}
+.mast button,#cloudStatus{color:white;background:#ffffff0d;border:1px solid #ffffff22}
+#baseCount{font-size:12px;color:#c6cfe8}
+#cloudStatus{padding:10px 14px;border-radius:24px}
+#receiveMobileBtn{color:#3349d1!important;background:#f1f3ff!important;border-color:#dce1ff!important}
+#rows,#count{background:#eef1ff;color:#354ad4;padding:4px 9px;font-size:12px;border-radius:7px;font-weight:650}
+.tip{display:block;font-size:13px;color:#626d86;margin:8px 0 12px}
+.numbered-editor,.numbered-editor textarea{background:#fafbfe}
+.numbered-editor textarea{height:118px;font-size:14px;min-height:90px}
+.line-gutter{background:#f0f3fa;width:40px}
+.bottom{margin-top:14px}
+.bottom .btn-primary,.sheetbar .btn-excel{background:var(--primary);color:white;border-color:var(--primary);padding-inline:18px}
+.bottom .btn-clear,#resetSize,#fold{color:#616c85;border-color:transparent;padding-inline:4px;margin:0}
+.bottom .btn-clear:hover{color:#bb2942}
+button:hover{filter:brightness(.95)}
+button:focus-visible{outline:3px solid #8099fc}
+.proof{position:relative;display:grid;place-items:center;background:radial-gradient(#cbd4f1 .8px,transparent 1px) 0 0/12px 12px,#f1f4ff;border-radius:11px;height:108px;margin:10px 0}
+.proof small{position:absolute;bottom:7px;right:10px;color:#596990;font-size:10px;background:#f1f4ff}
+#ticket{background:white;box-shadow:0 2px 6px #25386818;border:1px solid #dfe3f0;border-radius:7px;padding:6px 15px;display:flex;max-width:90%}
+#ticket svg{max-height:78px;max-width:100%;height:auto}
+.adjust{height:40px;gap:18px;font-weight:550;font-size:13px}
+.adjust label{width:63px}.adjust input[type=range]{flex:1;min-width:0;accent-color:var(--primary);cursor:pointer;height:5px}
+.adjust div{gap:2px;padding-right:8px;border:1px solid var(--line);border-radius:8px;color:#66718c;font-size:12px;width:84px}
+.adjust input[type=number]{width:56px;border:none;background:white;font-weight:650;height:30px;padding:4px 6px 4px 10px;color:var(--text)}
+.container main.table-card{max-width:none;width:100%;overflow:hidden}
+.sheetbar{padding:15px 20px;flex-wrap:wrap}
+#fold{margin-left:8px;font-size:12px}
+#fold[aria-expanded=false] svg{transform:rotate(180deg)}
+.formats{border-radius:10px;background:#f0f2f8;padding:3px;gap:2px}
+.formats button{background:transparent!important;border:0!important;color:#626d84!important;min-height:32px;padding:5px 10px;font-size:12px;border-radius:7px}
+.formats svg.ui-icon{width:15px;height:15px}
+.formats button[aria-pressed=true]{background:white!important;color:#3145d2!important;box-shadow:0 1px 4px #122b5520}
+.scroller{overflow:auto;max-height:calc(100dvh - 105px);min-width:0}
+#inventoryTable thead{position:sticky;top:0;z-index:1}
+body #inventoryTable#inventoryTable[data-orientation] thead tr th{background:#edf0f8!important;border-color:#dce2ef!important;color:#465473!important;font:700 10px/1.25 system-ui;padding:7px 1px}
+body #inventoryTable#inventoryTable[data-orientation=portrait] thead tr th{font-size:7.5px}
+#inventoryTable td.qte-cell{color:#354cd9}
+.empty-hint{display:grid;justify-items:center;gap:7px;padding:46px 16px}
+.empty-hint strong{font-size:16px;color:#27334c}
+.empty-hint svg.ui-icon{width:52px;height:52px;padding:12px;color:#4059df;background:#edf1ff;border-radius:16px;margin-bottom:6px}
+@media(max-width:970px){#baseCount{display:none}.setup{grid-template-columns:1.15fr 1fr}.pane{padding:14px}.line{flex-wrap:wrap}}
+@media(max-width:810px){.setup{grid-template-columns:minmax(0,1fr);gap:12px}.mast{flex-wrap:wrap;padding:14px;gap:9px}.mast .grow{display:none}.mast button{margin-left:auto}.container{margin:12px auto;gap:12px}.sheetbar{padding:12px;gap:7px}.formats{order:5}.sheetbar button{font-size:12px}.proof{height:98px}.numbered-editor textarea{height:96px}.pane h2{font-size:15px}.line{gap:5px}}
+@media(max-width:550px){.mast button{order:4;margin:0}#baseCount{display:block;order:5}#cloudStatus{margin-left:auto;font-size:11px;padding:7px}h1{font-size:16px}.mast small{font-size:10px}.logo{padding:5px}.line:not(.bottom) .grow{display:none}#receiveMobileBtn,#resetSize{margin-left:auto;font-size:11px;padding:6px}.bottom button{font-size:12px}.sheetbar .formats{order:0;margin-left:auto}.sheetbar .grow{flex-basis:100%;height:0}.sheetbar .btn-print,.sheetbar .btn-excel{flex:1}.adjust{gap:10px}.tip{font-size:12px}#count{display:none}.sheetbar{row-gap:5px}.pane{padding:12px}}
+#cloudStatus{display:inline-flex;align-items:center;gap:8px}
+#ticket{min-width:0}
+.proof{height:auto;min-height:106px;padding:9px 0}
+#ticket svg{max-height:190px}
+#basePanel button{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:550px){
+.sheetbar{display:grid;grid-template-columns:auto auto 1fr auto}
+.sheetbar .grow{display:none}
+.sheetbar #fold{grid-column:3/5;justify-self:end}
+.sheetbar .formats{grid-column:1/5;width:100%}
+.formats button{flex:1}
+.sheetbar .btn-print{grid-column:1/4}
+.sheetbar .btn-excel{grid-column:4}
+.bottom button{padding-inline:5px;font-size:11px}
+.mast .btn-base{min-height:32px;font-size:12px}
+}
+</style></head>
 <body>
 
+
+<header class="mast no-print"><div class="logo"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 8v8m4-8v8m2-8v8m4-8v8"/></svg></div><div><h1>Fiche d’inventaire</h1><small>Gestion des stocks - Codes-barres</small></div>
+<div class="grow"></div><button class="btn-base" onclick="toggleBase();if(basePanel.style.display==='block')basePanel.scrollIntoView({block:'nearest'})"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg> Base produits</button><span id="baseCount"></span><span id="cloudStatus" class="cloud-badge cloud-wait" role="status">Synchronisation…</span></header>
 <div class="container">
-
-  <header class="app-header no-print">
-    <div class="brand">
-      <div class="brand-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7 5l9 4"/></svg></div>
-      <div>
-        <h1>Fiche d’inventaire</h1>
-        <p>Gestion des stocks - Codes-barres</p>
-      </div>
-    </div>
-    <div class="header-badges"><div class="barcode-setting"><label for="barHeight">Hauteur code-barres</label><input type="number" id="barHeight" value="47" min="20" max="100"><span>px</span></div><div class="barcode-setting"><label for="barSize">Zoom code-barres</label><input type="number" id="barSize" value="100" min="60" max="150" step="5"><span>%</span></div>
-      <span class="pill" id="baseCount">0 produit(s) en base</span>
-      <span id="cloudStatus" class="cloud-badge cloud-wait" role="status" aria-live="polite">Synchronisation...</span>
-    </div>
-  </header>
-
-  <div class="page-intro no-print"><div><div class="eyebrow">ESPACE DE TRAVAIL</div><h2>Gestion des inventaires</h2></div></div>
-  <section class="card no-print"><h3 class="section-title">Préparer une fiche</h3><p class="section-note">Saisissez vos références ou collez directement les données depuis Excel.</p>
-    <div class="controls">
-      <div class="field">
-        <div class="mobile-actions">
-          <button id="receiveMobileBtn" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 17h6M12 6v8m-3-3 3 3 3-3"/></svg> Recevoir du mobile</button>
-        </div>
-        <label for="codesInput">Saisissez un EAN par ligne avec sa quantité facultative, ou collez depuis Excel : EAN / DESIGNATION / QTE / QTE CONTROLE.</label>
-        <div class="numbered-editor"><div class="line-gutter" aria-hidden="true"><div id="lineNumbers">1</div></div><textarea wrap="off" id="codesInput" placeholder="Exemple :&#10;037000828426 40&#10;4015400439110 25&#10;4902430838559"></textarea></div><p id="mobileReceipt" role="status" aria-live="polite"></p><p id="inputError" role="alert" hidden></p>
-      </div>
-
-    </div>
-
-    <div class="toolbar action-toolbar" style="margin-top: 14px;">
-      <button class="btn-primary" onclick="generateAll()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg> Générer le tableau</button>
-      <button class="btn-excel" onclick="openSave()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Enregistrer</button>
-      <button class="btn-print" onclick="window.print()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6z"/></svg> Imprimer</button>
-      <button class="btn-clear" onclick="clearAll()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg> Tout effacer</button>
-      <button class="btn-base" onclick="toggleBase()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg> Base produits (Excel / HTML / PDF / Image)</button>
-    </div>
-
-    <div id="basePanel" style="margin-top: 14px;">
-      <div class="panel-title">Importer votre liste de produits (Excel, HTML, PDF ou Image)</div>
+<section class="no-print" id="basePanel" style="margin:0"><div class="panel-title">Importer votre liste de produits (Excel, HTML, PDF ou Image)</div>
       <div style="color:#475569; margin-bottom:10px;">
         Formats supportés : <b>.xlsx / .xls / .csv</b>, <b>.html</b>, <b>.pdf</b> (texte ou scanné avec OCR), et <b>images .png / .jpg / .jpeg / .webp</b> (OCR automatique).
         Détection intelligente des codes EAN et désignations, gestion des zéros initiaux et liaison automatique par désignation.
@@ -575,19 +615,20 @@ body{padding:0 20px 32px;background:radial-gradient(ellipse at 90% 0,#dce9ff 0,t
         </div>
         <div class="map-preview" id="mapPreview"></div>
       </div>
-    </div>
-  </section>
-
-  <div class="stats-bar no-print">
-    <span id="stats"></span>
-  </div>
-
-  <div class="table-card"><div class="table-heading no-print"><div><h3 class="section-title">Fiche d’inventaire</h3><p class="section-note">Cliquez sur une cellule pour modifier sa valeur.</p></div>
-    <div role="group" aria-label="Format de la page" style="display:flex;gap:6px">
-      <button type="button" id="btnPortrait" onclick="setOrientation('portrait')">▯ Portrait</button>
-      <button type="button" id="btnLandscape" onclick="setOrientation('landscape')">▭ Paysage</button>
-    </div></div>
-    <table id="inventoryTable">
+    </section>
+<div class="setup no-print" id="setup">
+<section class="pane"><div class="line"><h2><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 8v8m4-8v8m2-8v8m4-8v8"/></svg>Saisie des codes</h2><span id="count">0 EAN</span><div class="grow"></div><button id="receiveMobileBtn" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 17h6M12 6v8m-3-3 3 3 3-3"/></svg> Recevoir du mobile</button></div>
+<label class="tip" for="codesInput">Un EAN par ligne, suivi de la quantité si besoin. Collage Excel accepté.</label>
+<div class="numbered-editor"><div class="line-gutter" aria-hidden="true"><div id="lineNumbers">1</div></div><textarea wrap="off" id="codesInput" placeholder="037000828426 40&#10;4015400439110 25&#10;4902430838559"></textarea></div><p id="mobileReceipt" role="status" aria-live="polite"></p><p id="inputError" role="alert" hidden></p>
+<div class="line bottom"><button class="btn-clear" onclick="clearAll()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg> Tout effacer</button><div class="grow"></div><button class="btn-primary" onclick="generateAll()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg> Générer le tableau</button> </div></section>
+<section class="pane"><div class="line"><h2><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7zM13 14h4v6h-4z"/></svg>Codes-barres</h2><div class="grow"></div><button id="resetSize"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Réinitialiser</button></div>
+<div class="proof"><div id="ticket"></div><small id="sample"></small></div>
+<div class="adjust"><label for="barHeight">Hauteur</label><input aria-label="Hauteur" id="barHeightRange" type="range" min="20" max="100" value="47" step="1"><div><input type="number" id="barHeight" min="20" max="100" value="47" step="1">px</div></div><div class="adjust"><label for="barSize">Zoom</label><input aria-label="Zoom" id="barSizeRange" type="range" min="60" max="150" value="100" step="5"><div><input type="number" id="barSize" min="60" max="150" value="100" step="5">%</div></div></section></div>
+<main class="table-card"><div class="sheetbar no-print"><h2><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 14h18M9 9v11"/></svg>Articles</h2><span id="rows">0</span><span hidden id="stats"></span>
+<button id="fold" aria-expanded="true" aria-controls="setup"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg><span>Réduire</span></button><div class="grow"></div>
+<div class="formats"><button type="button" id="btnPortrait" onclick="setOrientation('portrait')"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20H5z"/></svg> Portrait</button><button type="button" id="btnLandscape" onclick="setOrientation('landscape')"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2z"/></svg> Paysage</button></div>
+<button class="btn-print" onclick="window.print()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6z"/></svg> Imprimer</button><button class="btn-excel" onclick="openSave()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Enregistrer</button></div>
+<div class="scroller"><table id="inventoryTable">
       <thead>
         <tr>
           <th rowspan="2" style="width: 12%;">EAN</th>
@@ -605,11 +646,8 @@ body{padding:0 20px 32px;background:radial-gradient(ellipse at 90% 0,#dce9ff 0,t
         </tr>
       </thead>
       <tbody id="tableBody"></tbody>
-    </table><div class="empty-hint no-print">Aucune ligne pour le moment. Ajoutez vos codes EAN pour commencer.</div>
-  </div>
-
-</div>
-
+    </table></div>
+<div class="empty-hint no-print"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5"/></svg><strong>Aucun article pour le moment</strong>Ajoutez vos codes EAN puis cliquez sur « Générer le tableau ».</div></main></div>
 <dialog id="adminDialog" class="no-print" style="width:min(820px,calc(100% - 16px));max-height:90vh;border:0;border-radius:14px;padding:18px">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
     <h3 style="margin:0">Gestion de la liste</h3>
@@ -2596,5 +2634,30 @@ initFirestoreSync();
   dialog.addEventListener('close', () => stop());
 })();
 </script>
-</body>
+<script>(()=>{
+const $=id=>document.getElementById(id), body=$('tableBody'),editor=$('codesInput');
+function count(){ $('count').textContent=editor.value.split(/\n/).filter(t=>t.trim()).length+' EAN' }
+editor.addEventListener('input',count); count();
+function preview(){
+ count(); document.querySelector(".empty-hint").hidden=body.rows.length>0;
+ $('rows').textContent=body.rows.length;
+ const original=body.querySelector('svg[data-rendered-code]:not(.svg-hidden)');
+ const svg=original?original.cloneNode(true):document.createElementNS('http://www.w3.org/2000/svg','svg');
+ if(!original && window.JsBarcode)renderBarcodeToSvg(svg,'3014260095697',currentBarcodeHeight(),true,false,true);
+ $('sample').textContent=original?'Premier code':svg.firstChild?'Exemple':'Aperçu indisponible';
+ $('ticket').replaceChildren(svg);
+}
+new MutationObserver(preview).observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:['width','class','style']});
+for(const id of ['barHeight','barSize']){
+ const n=$(id),r=$(id+'Range');r.value=n.value;
+ r.oninput=()=>{n.value=r.value;n.dispatchEvent(new Event('input'))};
+ for(const e of ['input','change'])n.addEventListener(e,()=>{r.value=n.value;if(!body.querySelector('svg[data-rendered-code]'))preview()});
+}
+$('resetSize').onclick=()=>{$('barHeight').value=47;$('barSize').value=100;for(const id of ['barHeight','barSize'])$(id).dispatchEvent(new Event('input'))};
+function fold(hide){$('setup').hidden=hide;$('fold').setAttribute('aria-expanded',String(!hide));$('fold').querySelector('span').textContent=hide?'Saisie':'Réduire'}
+$('fold').onclick=()=>fold(!$('setup').hidden);
+document.querySelector('.bottom .btn-primary').addEventListener('click',()=>{if(body.rows.length&&$('inputError').hidden&&innerWidth<810)fold(true)});
+preview()
+})();
+</script></body>
 </html>
