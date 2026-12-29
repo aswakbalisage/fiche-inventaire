@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
 <title>Fiche d’Inventaire</title>
+<script>
+function takeSheetFragment(){
+  const raw=location.hash.slice(1);
+  if(!raw.startsWith('scan1.'))return '';
+  history.replaceState(history.state,'',location.pathname+location.search);
+  return raw;
+}
+let firstSheet=takeSheetFragment();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
@@ -2275,6 +2284,10 @@ function generateAll() {
     tdDes.setAttribute('contenteditable', 'true');
     tdDes.textContent = designation;
     tdDes.dataset.originalDes = designation || '';
+    if(exact && !inputDes) {
+      tdDes.dataset.auto='1';
+      for(const field of [tdDes,tdEan])field.addEventListener('input',()=>delete tdDes.dataset.auto);
+    }
     bindDesignationAutoSave(tdDes, tdEan);
     tr.appendChild(tdDes);
 
@@ -2632,7 +2645,7 @@ if(auth)initFirestoreSync();else setCloudBadge('Mode local','cloud-err');
       } finally { clearTimeout(timeoutId); }
       if (run !== epoch || !dialog.open) { ref.delete().catch(() => {}); return; }
       const session = {ref, id, expires, applied: false}; active = session;
-      new QRCode(qr, {text: 'inventaire-scanner:v1:' + id, width: 208, height: 208, correctLevel: QRCode.CorrectLevel.M});
+      new QRCode(qr, {text: (Transfer.active ? 'inventaire-scanner:t1:' : 'inventaire-scanner:v1:') + id, width: 208, height: 208, correctLevel: QRCode.CorrectLevel.M});
       function tick() {
         if (active !== session || session.applied) return;
         const seconds = Math.max(0, Math.ceil((expires - Date.now()) / 1000));
@@ -2846,6 +2859,13 @@ const Transfer=(()=>{
   return key?String(catalog[key]||''):'';
  }
  function refresh(){
+  for(const tr of el('tableBody').rows){
+   const cell=tr.cells[2];
+   if(cell?.dataset.auto && cell!==document.activeElement){
+    const name=nameOf(tr.cells[0].textContent);
+    if(name && cell.textContent!==name)cell.textContent=cell.dataset.originalDes=name;
+   }
+  }
   for(const tr of tbody.rows){
    const cell=tr.cells[1];if(!cell.dataset.manual && cell!==document.activeElement){
     const name=nameOf(tr.cells[0].textContent);
@@ -2943,5 +2963,38 @@ const Transfer=(()=>{
  return {get active(){return !!mode},generate,clear,ask,save,print,update};
 })();
 
+
+function readSheet(raw){
+ const m=raw.length<=87000 && /^scan1\.([it])\.(\d{13})\.(\d{1,5})\.([A-Za-z0-9_-]+)$/.exec(raw);
+ if(!m || Number(m[3])!==m[4].length)throw Error('Lien incomplet. Réessayez depuis le scanner ou utilisez le QR du PC.');
+ const age=Date.now()-Number(m[2]);
+ if(age< -60000 || age>600000)throw Error('Lien expiré. Ouvrez à nouveau la fiche depuis le scanner.');
+ const payload=atob(m[4].replace(/-/g,'+').replace(/_/g,'/'));
+ const lines=payload.split('\n');
+ if(payload.length>65000 || lines.length>1000 || lines.some(line=>!inventoryLinePattern.test(line)))throw Error('Codes ou quantités invalides.');
+ return {transfer:m[1]==='t',payload,count:lines.length};
+}
+function openMobileSheet(raw){
+ if(!raw)return;
+ try{
+  const batch=readSheet(raw);
+  const input=document.getElementById('codesInput');
+  const before=Transfer.active;
+  const choose=t=>document.getElementById(t?'transferMode':'inventoryMode').click();
+  choose(batch.transfer);
+  const body=document.getElementById(batch.transfer?'transferRows':'tableBody');
+  if((input.value.trim() || body.rows.length) && !confirm('Remplacer le contenu de cette fiche par les '+batch.count+' ligne(s) du téléphone ?')){
+   choose(before);return;
+  }
+  if(batch.transfer)Transfer.clear();
+  input.value=batch.payload;
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  generateAll();
+  document.getElementById('mobileReceipt').textContent=batch.count+' ligne(s) du scanner · Vérifiez les désignations avant impression.';
+ }catch(e){alert(e.message || 'Import impossible. Réessayez depuis le scanner.');}
+}
+openMobileSheet(firstSheet);
+firstSheet='';
+window.addEventListener('hashchange',()=>openMobileSheet(takeSheetFragment()));
 </script></body>
 </html>
