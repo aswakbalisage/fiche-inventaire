@@ -1,0 +1,13 @@
+/* Navigation partagée avec les fiches. */
+.workspace-menu{position:relative;flex:none;z-index:20}
+.workspace-menu summary{list-style:none;display:grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff2a;border-radius:11px;background:#ffffff0c;color:white;cursor:pointer}
+.workspace-menu summary::-webkit-details-marker{display:none}
+.workspace-menu summary svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
+.workspace-menu summary:focus-visible{outline:3px solid #8099fc;outline-offset:2px}
+.workspace-menu .workspace-links,#types.workspace-links{position:absolute;top:calc(100% + 10px);left:0;display:flex;flex-direction:column;gap:3px;padding:8px;width:min(274px,calc(100vw - 30px));background:#fff;color:#182039;border:1px solid #dfe3ee;border-radius:13px;box-shadow:0 14px 35px #13203a24}
+.workspace-menu:not([open]) .workspace-links{display:none!important}
+.workspace-menu .workspace-links a,.workspace-menu .workspace-links button,#types.workspace-links button{display:flex;justify-content:flex-start;align-items:center;gap:10px;box-sizing:border-box;width:100%;text-decoration:none;background:white;color:#182039;border:0;padding:12px;border-radius:8px;font:600 13px system-ui;text-align:left;min-height:43px;box-shadow:none;cursor:pointer;white-space:normal}
+.workspace-menu .workspace-links a:is(:hover,:focus-visible),.workspace-menu .workspace-links button:is(:hover,:focus-visible){background:#f3f5fa}
+.workspace-menu .workspace-links [aria-current=page],#types.workspace-links button[aria-pressed=true]{color:#394ee8;background:#eef1ff;box-shadow:none}
+.workspace-menu .workspace-links svg{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media print{.workspace-menu{display:none!important}}
