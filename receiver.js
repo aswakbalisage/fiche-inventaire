@@ -8,13 +8,20 @@
   const status=(message,kind='')=>{$('status').textContent=message;$('status').className='status '+kind;};
   const connection=(message,state='idle')=>{$('connectionText').textContent=message;$('connection').dataset.state=state;};
   let ws=null,timer=null,interval=null,done=false,list=[];
-  function showList(next){
-    list=next;$('codes').value=list.join('\n');$('count').textContent=String(list.length);
-    $('gutter').textContent=list.length?list.map((_,i)=>i+1).join('\n'):'1';
-    $('codes').scrollTop=$('gutter').scrollTop=0;
-    $('copy').disabled=$('save').disabled=$('clear').disabled=!list.length;
+  function syncEditor(){
+    const value=$('codes').value;
+    list=value?value.split('\n'):[];
+    $('count').textContent=String(list.filter(line=>line.trim().length>0).length);
+    $('gutter').textContent=Array.from({length:Math.max(1,list.length)},(_,i)=>i+1).join('\n');
+    $('gutter').scrollTop=$('codes').scrollTop;
+    $('copy').disabled=$('save').disabled=$('clear').disabled=!value.length;
     $('notice').textContent='';
   }
+  function showList(next){
+    $('codes').value=next.join('\n');
+    $('codes').scrollTop=0;syncEditor();
+  }
+  $('codes').addEventListener('input',syncEditor);
   function hideQR(hint='Prêt à recevoir'){
     $('qr').hidden=true;$('qrEmpty').hidden=false;$('qrHint').textContent=hint;
     $('clock').hidden=true;$('linkPanel').hidden=true;$('pairLink').value='';
@@ -69,11 +76,20 @@
   }
   $('copy').onclick=async()=>{if(!list.length)return;$('notice').textContent=await copyField($('codes'))?'Codes copiés.':'Codes sélectionnés : Ctrl+C.';};
   $('copyLink').onclick=async()=>{if(!$('pairLink').value)return;status(await copyField($('pairLink'))?'Lien copié.':'Lien sélectionné : Ctrl+C.','ok');};
-  $('save').onclick=()=>{
+  $('save').onclick=async()=>{
     if(!list.length)return;
     const date=new Date(),pad=n=>String(n).padStart(2,'0');
     const name='codes-'+date.getFullYear()+pad(date.getMonth()+1)+pad(date.getDate())+'-'+pad(date.getHours())+pad(date.getMinutes())+'.txt';
-    const url=URL.createObjectURL(new Blob([list.join('\n')],{type:'text/plain;charset=utf-8'}));
+    const blob=new Blob([$('codes').value],{type:'text/plain;charset=utf-8'});
+    if(typeof window.showSaveFilePicker==='function'){
+      try{
+        const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Fichier texte',accept:{'text/plain':['.txt']}}]});
+        const writable=await handle.createWritable();await writable.write(blob);await writable.close();
+        $('notice').textContent='Fichier enregistré.';return;
+      }catch(error){if(error.name==='AbortError')return;$('notice').textContent='Enregistrement impossible : '+error.message;return;}
+    }
+    if(!confirm('Ce navigateur ne permet pas de choisir le dossier depuis le site. Activez « Demander où enregistrer chaque fichier » dans ses paramètres de téléchargement. Télécharger maintenant ?'))return;
+    const url=URL.createObjectURL(blob);
     const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),10000);
   };
