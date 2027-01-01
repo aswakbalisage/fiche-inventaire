@@ -42,7 +42,11 @@
     if(list.length&&!confirm('La prochaine réception remplacera la liste actuelle. Continuer ?'))return;
     stop();done=false;status('Connexion en cours…');connection('Connexion');$('start').disabled=true;
     let room,secret,socket;
-    try{room=random();secret=random();socket=new WebSocket('wss://'+host+'/raw/ws/'+room);ws=socket;}
+    try{room=random();secret=random();socket=new WebSocket('wss://'+host+'/raw/ws/'+room);ws=socket;
+      drawQR($('qr'),'https://'+host+'/codes#'+room+'.'+secret);
+      $('qr').hidden=false;$('qrEmpty').hidden=true;
+      status('QR généré. Attendez la confirmation de connexion avant de scanner.');
+    }
     catch{failed('Impossible de créer la session. Vérifiez la connexion.');return;}
     timer=setTimeout(()=>{if(ws===socket)failed('Délai de connexion dépassé. Réessayez.');},12000);
     socket.onopen=()=>{if(ws===socket)socket.send(JSON.stringify({type:'init',secret}));};
@@ -51,9 +55,6 @@
       let m;try{m=JSON.parse(e.data);}catch{return;}
       if(m.type==='ready'&&!done){
         clearTimeout(timer);clearInterval(interval);
-        const url='https://'+host+'/codes#'+room+'.'+secret;
-        try{drawQR($('qr'),url);$('qr').hidden=false;$('qrEmpty').hidden=true;}
-        catch{failed('Impossible de générer le QR. Réessayez.');return;}
         $('clock').hidden=false;
         const expiry=Date.now()+Math.max(0,Math.min(300000,Number(m.ttl)||300000));
         interval=setInterval(()=>updateClock(expiry,socket),1000);updateClock(expiry,socket);
