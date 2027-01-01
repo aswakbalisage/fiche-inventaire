@@ -24,7 +24,7 @@
   $('codes').addEventListener('input',syncEditor);
   function hideQR(hint='Prêt à recevoir'){
     $('qr').hidden=true;$('qrEmpty').hidden=false;$('qrHint').textContent=hint;
-    $('clock').hidden=true;$('linkPanel').hidden=true;$('pairLink').value='';
+    $('clock').hidden=true;
   }
   function stop(hint){
     clearTimeout(timer);clearInterval(interval);
@@ -52,9 +52,8 @@
       if(m.type==='ready'&&!done){
         clearTimeout(timer);clearInterval(interval);
         const url='https://'+host+'/codes#'+room+'.'+secret;
-        $('pairLink').value=url;$('linkPanel').hidden=false;
         try{drawQR($('qr'),url);$('qr').hidden=false;$('qrEmpty').hidden=true;}
-        catch{$('qrEmpty').hidden=false;$('qrHint').textContent='Utilisez le lien du mobile.';}
+        catch{failed('Impossible de générer le QR. Réessayez.');return;}
         $('clock').hidden=false;
         const expiry=Date.now()+Math.max(0,Math.min(300000,Number(m.ttl)||300000));
         interval=setInterval(()=>updateClock(expiry,socket),1000);updateClock(expiry,socket);
@@ -75,7 +74,6 @@
     catch{field.focus();field.select();return false;}
   }
   $('copy').onclick=async()=>{if(!list.length)return;$('notice').textContent=await copyField($('codes'))?'Codes copiés.':'Codes sélectionnés : Ctrl+C.';};
-  $('copyLink').onclick=async()=>{if(!$('pairLink').value)return;status(await copyField($('pairLink'))?'Lien copié.':'Lien sélectionné : Ctrl+C.','ok');};
   $('save').onclick=async()=>{
     if(!list.length)return;
     const date=new Date(),pad=n=>String(n).padStart(2,'0');
